@@ -1,0 +1,100 @@
+{
+  "n_total_images": 8260,
+  "n_unique_patients": 4130,
+  "split_counts": {
+    "train": 5778,
+    "test": 1656,
+    "validation": 826
+  },
+  "patient_counts_by_split": {
+    "train": 2889,
+    "validation": 413,
+    "test": 828
+  },
+  "patient_overlap": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0
+  },
+  "class_distribution_by_split": {
+    "train": {
+      "0": 2286,
+      "1": 1046,
+      "2": 1516,
+      "3": 757,
+      "4": 173
+    },
+    "validation": {
+      "0": 328,
+      "1": 153,
+      "2": 212,
+      "3": 106,
+      "4": 27
+    },
+    "test": {
+      "0": 639,
+      "1": 296,
+      "2": 447,
+      "3": 223,
+      "4": 51
+    }
+  },
+  "n_features": 1772,
+  "feature_diagnostics": {
+    "A": {
+      "n_rows": 8260,
+      "n_features": 1772,
+      "n_hog_features": 1764,
+      "n_glcm_features": 8,
+      "n_nan": 0,
+      "n_inf": 0,
+      "min_value": 0.0,
+      "max_value": 1.0030906,
+      "mean_value": 0.1387372894268634,
+      "std_value": 0.10293190315295582,
+      "n_zero_var_cols": 0,
+      "n_near_zero_var_cols_lt_1e6": 0,
+      "glcm_min": 0.040442243,
+      "glcm_max": 1.0030906,
+      "hog_min": 0.0,
+      "hog_max": 0.76311505
+    },
+    "B": {
+      "n_rows": 8260,
+      "n_features": 1772,
+      "n_hog_features": 1764,
+      "n_glcm_features": 8,
+      "n_nan": 0,
+      "n_inf": 0,
+      "min_value": 0.0,
+      "max_value": 2.1593578,
+      "mean_value": 0.14462988817842465,
+      "std_value": 0.094982440690483,
+      "n_zero_var_cols": 0,
+      "n_near_zero_var_cols_lt_1e6": 0,
+      "glcm_min": 0.095952578,
+      "glcm_max": 2.1593578,
+      "hog_min": 0.0,
+      "hog_max": 0.7551403
+    },
+    "C": {
+      "n_rows": 8260,
+      "n_features": 1772,
+      "n_hog_features": 1764,
+      "n_glcm_features": 8,
+      "n_nan": 0,
+      "n_inf": 0,
+      "min_value": 0.0,
+      "max_value": 1.4713653,
+      "mean_value": 0.1337404486414877,
+      "std_value": 0.10926554498626288,
+      "n_zero_var_cols": 0,
+      "n_near_zero_var_cols_lt_1e6": 0,
+      "glcm_min": 0.071878247,
+      "glcm_max": 1.4713653,
+      "hog_min": 0.0,
+      "hog_max": 0.75766915
+    }
+  },
+  "all_10_checks_passed": true
+}

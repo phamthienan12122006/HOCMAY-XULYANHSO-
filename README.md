@@ -116,3 +116,33 @@ python scripts/verify_and_report.py
 2. **Mất cân bằng lớp (Class Imbalance)**: `KL-0` (39.38%) lớn gấp ~12.96 lần `KL-4` (3.04%). Nên cân nhắc class weights, ordinal regression/loss hoặc focal loss.
 3. **Định dạng 1 kênh Grayscale (`L`)**: Khi dùng backbone ImageNet 3 kênh, thực hiện chuyển đổi trong DataLoader (ví dụ `img.convert("RGB")`), không ghi đè ảnh gốc trong `data/raw/`.
 4. **Ảnh có độ tương phản thấp**: Có 115 ảnh có độ lệch chuẩn cường độ sáng thấp (`std < 15.0`) được ghi nhận trong [reports/dataset_summary.md](reports/dataset_summary.md) và [data/metadata/audit_details.json](data/metadata/audit_details.json), chưa tự ý loại bỏ — cần đánh giá thêm (ví dụ áp dụng CLAHE trong pipeline tiền xử lý hoặc kiểm tra trực quan) trước khi quyết định lọc.
+
+---
+
+## 6. Huấn luyện & Đánh giá 12 Mô hình Machine Learning
+
+Pipeline huấn luyện và đánh giá 12 tổ hợp (**3 nhánh ảnh A/B/C × 4 thuật toán**: Logistic Regression, KNN, Decision Tree, Gaussian Naive Bayes) sử dụng đặc trưng HOG + GLCM (`1,772` chiều) tái lập chính xác từ pipeline của Khiêm ([khiem_xu_ly_anh.py](khiem_xu_ly_anh.py)) và Ân ([notebooks/03_An_TrichDacTrung.ipynb](notebooks/03_An_TrichDacTrung.ipynb)).
+
+### Tái tạo cục bộ đặc trưng và chạy 12 thí nghiệm
+```bash
+# Bước 5: Chạy tiền xử lý ảnh A/B/C của Khiêm (tạo xu_ly_anh/{A,B,C})
+python khiem_xu_ly_anh.py
+
+# Bước 6: Trích xuất đặc trưng HOG + GLCM theo notebook của Ân (tạo features/features_{A,B,C}.csv)
+python scripts/extract_features.py
+
+# Bước 7: Kiểm toán 10 tiêu chí, chạy 12 thí nghiệm trên Validation, khóa mô hình và đánh giá 1 lần trên Test
+python scripts/train_evaluate.py
+```
+*(Ghi chú: Thư mục `xu_ly_anh/` và `features/` được loại trừ trong `.gitignore` do dung lượng lớn ~470 MB và có thể tái tạo chính xác bằng 2 lệnh trên.)*
+
+### Kết quả chính
+- **Mô hình tốt nhất (chọn trên Validation theo Macro-F1, ưu tiên QWK khi hòa):** **Logistic Regression** (`StandardScaler`, `C=0.1`, `solver="lbfgs"`, `random_state=42`) trên **nhánh A (Ảnh gốc `224×224`)**.
+- **Validation (`n = 826`):** Accuracy = `0.4891`, Macro-F1 = `0.4793`, QWK = `0.5832`, MAE = `0.7167`.
+- **Test cuối cùng (`n = 1,656`, huấn luyện lại trên Train+Val `6,604` ảnh, đánh giá đúng 1 lần):** Accuracy = `0.4903`, Macro-F1 = `0.4503`, QWK = `0.6055`, MAE = `0.6993` (`83.27%` dự đoán sai lệch trong phạm vi `±1` bậc KL).
+- **Sản phẩm đầu ra:**
+  - Script & Notebook: [scripts/extract_features.py](scripts/extract_features.py), [scripts/train_evaluate.py](scripts/train_evaluate.py), [notebooks/04_train_evaluate.ipynb](notebooks/04_train_evaluate.ipynb)
+  - Bảng kết quả: [results/validation_results.csv](results/validation_results.csv), [results/best_models.csv](results/best_models.csv), [results/hyperparameter_results.csv](results/hyperparameter_results.csv), [results/test_predictions.csv](results/test_predictions.csv)
+  - Mô hình đã lưu: [models/best_model.joblib](models/best_model.joblib) & [models/best_model_metadata.json](models/best_model_metadata.json)
+  - Báo cáo đầy đủ & biểu đồ: [reports/machine_learning_report.md](reports/machine_learning_report.md), `results/figures/`, `results/confusion_matrices/`
+

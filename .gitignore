@@ -236,7 +236,10 @@ Thumbs.db
 # Raw dataset images & downloaded archives (reproducible via scripts/download_dataset.py)
 data/raw/
 data/tmp/
+xu_ly_anh/
+features/
 *.zip
 *.h5
 *.pth
+
 

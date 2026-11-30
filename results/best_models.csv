@@ -1,0 +1,13 @@
+branch,branch_description,model,best_params,val_macro_f1,val_qwk,val_accuracy,val_mae_kl,convergence_warnings,macro_f1_ties_in_grid
+A,"A - Anh xam goc (224x224, khiem_xu_ly_anh.py)",Logistic Regression,"{""C"": 0.1, ""max_iter"": 5000, ""solver"": ""lbfgs""}",0.479267,0.583226,0.489104,0.716707,0,1
+A,"A - Anh xam goc (224x224, khiem_xu_ly_anh.py)",KNN,"{""metric"": ""cosine"", ""n_neighbors"": 7}",0.320766,0.363555,0.440678,0.904358,0,1
+A,"A - Anh xam goc (224x224, khiem_xu_ly_anh.py)",Decision Tree,"{""max_depth"": 20, ""min_samples_leaf"": 5}",0.331442,0.274781,0.360775,1.012107,0,1
+A,"A - Anh xam goc (224x224, khiem_xu_ly_anh.py)",Gaussian Naive Bayes,"{""var_smoothing"": 1e-09}",0.362648,0.398743,0.382567,0.949153,0,2
+B,"B - Anh xam + CLAHE (224x224, khiem_xu_ly_anh.py)",Logistic Regression,"{""C"": 0.1, ""max_iter"": 5000, ""solver"": ""lbfgs""}",0.451529,0.575833,0.466102,0.74092,0,1
+B,"B - Anh xam + CLAHE (224x224, khiem_xu_ly_anh.py)",KNN,"{""metric"": ""cosine"", ""n_neighbors"": 3}",0.320246,0.259766,0.401937,1.002421,0,1
+B,"B - Anh xam + CLAHE (224x224, khiem_xu_ly_anh.py)",Decision Tree,"{""max_depth"": 10, ""min_samples_leaf"": 5}",0.323334,0.262875,0.35109,1.03632,0,1
+B,"B - Anh xam + CLAHE (224x224, khiem_xu_ly_anh.py)",Gaussian Naive Bayes,"{""var_smoothing"": 1e-09}",0.364667,0.460445,0.386199,0.911622,0,2
+C,"C - Anh xam + CLAHE + loc nhieu Bilateral (224x224, chua cat ROI)",Logistic Regression,"{""C"": 0.1, ""max_iter"": 5000, ""solver"": ""lbfgs""}",0.454411,0.544817,0.452785,0.766344,0,1
+C,"C - Anh xam + CLAHE + loc nhieu Bilateral (224x224, chua cat ROI)",KNN,"{""metric"": ""cosine"", ""n_neighbors"": 15}",0.361958,0.347519,0.455206,0.917676,0,1
+C,"C - Anh xam + CLAHE + loc nhieu Bilateral (224x224, chua cat ROI)",Decision Tree,"{""max_depth"": 20, ""min_samples_leaf"": 5}",0.298862,0.301712,0.364407,0.986683,0,1
+C,"C - Anh xam + CLAHE + loc nhieu Bilateral (224x224, chua cat ROI)",Gaussian Naive Bayes,"{""var_smoothing"": 1e-09}",0.358749,0.429452,0.391041,0.934625,0,2
