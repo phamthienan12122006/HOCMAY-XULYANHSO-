@@ -1,0 +1,156 @@
+% ============================================================================
+% PHẦN 5: PHƯƠNG PHÁP NGHIÊN CỨU (chapters/04_methods.tex)
+% Chỉ trình bày đúng các kỹ thuật thực sự triển khai trong pipeline của nhóm.
+% ============================================================================
+\section{PHƯƠNG PHÁP NGHIÊN CỨU}
+\label{sec:methods}
+
+\subsection{Kiến trúc hệ thống}
+\label{subsec:architecture}
+Hệ thống gồm năm giai đoạn liên thông với thiết kế kiểm soát biến chặt chẽ (Hình~\ref{fig:pipeline}): cả ba nhánh ảnh A, B và C dùng chung 8.260 ảnh gốc, chung phân tập theo bệnh nhân \texttt{split.csv}, chung bộ đặc trưng HOG+GLCM 1.772 chiều và chung lưới siêu tham số cho bốn thuật toán phân loại. Nhờ đó, chênh lệch hiệu năng trên Validation phản ánh trực tiếp tác động của tiền xử lý ảnh số.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.55cm and 0.65cm,
+    box/.style={rectangle, rounded corners=3pt, draw=HCMUEDarkBlue, fill=HCMUELightBlue, thick, align=center, font=\sffamily\footnotesize, minimum height=1.05cm, inner sep=5pt},
+    branch/.style={rectangle, rounded corners=3pt, draw=HCMUEMedBlue, fill=white, thick, align=center, font=\sffamily\scriptsize, minimum width=3.1cm, minimum height=0.82cm, inner sep=4pt},
+    aux/.style={rectangle, rounded corners=3pt, draw=HCMUEMuted, fill=white, dashed, thick, align=center, font=\sffamily\scriptsize, minimum width=3.1cm, minimum height=0.75cm, inner sep=4pt},
+    arrow/.style={-{Stealth[length=2.4mm]}, thick, draw=HCMUEDarkBlue},
+    darrow/.style={-{Stealth[length=2.2mm]}, thick, dashed, draw=HCMUEMuted}
+]
+    \node[box, text width=2.2cm] (raw) {\textbf{Ảnh X-quang}\\8.260 ảnh PNG\\($224{\times}224$, 1 kênh)};
+    \node[box, text width=2.1cm, right=of raw] (prep) {\textbf{Chuẩn hóa}\\Đọc ảnh xám\\Cỡ $224{\times}224$};
+
+    \node[branch, right=0.85cm of prep] (bB) {\textbf{Nhánh B: CLAHE}\\clipLimit=2.0, tile=(8,8)};
+    \node[branch, above=0.32cm of bB] (bA) {\textbf{Nhánh A: Ảnh xám gốc}\\Resize $224{\times}224$ (\texttt{INTER\_AREA})};
+    \node[branch, below=0.32cm of bB] (bC) {\textbf{Nhánh C: CLAHE + Lọc}\\Bilateral ($d=7, \sigma_c=\sigma_s=50$)};
+
+    \node[aux, below=0.45cm of bC] (roi) {\textbf{Định vị ROI khe khớp}\\Profile dọc $\rightarrow$ \texttt{roi.csv}\\(chưa cắt vào nhánh C)};
+
+    \node[box, text width=2.45cm, right=0.85cm of bB] (feat) {\textbf{Trích đặc trưng}\\Resize $128{\times}128$\\HOG (1.764 chiều)\\+ GLCM (8 chiều)\\$= 1.772$ đặc trưng};
+    \node[box, text width=2.55cm, right=of feat] (ml) {\textbf{4 Thuật toán ML}\\Logistic Regression\\KNN, Decision Tree\\Gaussian Naive Bayes\\(12 cấu hình đối chứng)};
+    \node[box, text width=2.15cm, right=of ml] (eval) {\textbf{Đánh giá KL 0--4}\\Khóa tốt nhất trên Val\\(Macro-F1, QWK)\\Test 1 lần duy nhất};
+
+    \draw[arrow] (raw) -- (prep);
+    \draw[arrow] (prep.east) -- ++(0.32,0) |- (bA.west);
+    \draw[arrow] (prep) -- (bB);
+    \draw[arrow] (prep.east) -- ++(0.32,0) |- (bC.west);
+    \draw[darrow] (bB.south) -- ++(0,-0.15) -| ([xshift=-0.25cm]roi.west) -- (roi.west);
+
+    \draw[arrow] (bA.east) -- ++(0.32,0) |- (feat.west);
+    \draw[arrow] (bB) -- (feat);
+    \draw[arrow] (bC.east) -- ++(0.32,0) |- (feat.west);
+
+    \draw[arrow] (feat) -- (ml);
+    \draw[arrow] (ml) -- (eval);
+\end{tikzpicture}%
+}
+\caption[Sơ đồ kiến trúc tổng quan quy trình xử lý ảnh và học máy]{Sơ đồ kiến trúc hệ thống phân loại KL 0--4. Đường nét đứt biểu diễn nhánh định vị ROI đã lưu tọa độ vào \texttt{roi.csv} nhưng chưa cắt ảnh trước khi trích đặc trưng.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Dữ liệu đầu vào và kiểm toán toàn vẹn}
+\label{subsec:input_data}
+Dữ liệu gốc là phân tập \texttt{ClsKLData/kneeKL224/} thuộc bộ \textit{Knee Osteoarthritis Severity Grading Dataset} (phiên bản 1, DOI: \texttt{10.17632/56rmx5bjcr.1}, giấy phép CC BY 4.0) do Pingjun Chen biên soạn từ nguồn OAI~\cite{chen2018mendeley,peterfy2008oai}. Tập gồm 8.260 ảnh PNG mức xám 1 kênh ($224\times 224$) của 4.130 bệnh nhân, mỗi bệnh nhân có đúng hai ảnh gối trái (\texttt{L}) và gối phải (\texttt{R}). Phân tập \texttt{auto\_test} (1.526 ảnh) bị loại trừ do chứa ảnh cắt tự động của chính các bệnh nhân thuộc tập \texttt{test}.
+
+Toàn bộ ảnh được đối chiếu CRC32 khớp 100\% với gói nén gốc, kiểm toán không có ảnh lỗi hay trùng SHA-256/pixel, và quản lý bằng hai bảng chuẩn hóa: \texttt{manifest.csv} (metadata ảnh) và \texttt{split.csv} (giữ nguyên phân chia chính thức theo mã bệnh nhân). Mọi thao tác ghép nhãn giữa bảng đặc trưng và metadata đều thực hiện theo khóa \texttt{image\_id} (quan hệ 1--1), đảm bảo không trùng bệnh nhân giữa Train, Validation và Test (Bảng~\ref{tab:dataset_split_stats}, Hình~\ref{fig:class_dist}).
+
+\input{tables/dataset_stats}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{results/class_distribution.png}
+\caption[Phân bố năm lớp KL trên toàn tập và theo các phân tập]{Phân bố năm lớp KL trên toàn bộ 8.260 ảnh và theo ba tập Train, Validation, Test đã tách theo bệnh nhân.}
+\label{fig:class_dist}
+\end{figure}
+
+\subsection{Tiền xử lý ảnh số (Nhánh A, B và C)}
+\label{subsec:preprocessing}
+Ba phiên bản ảnh đối chứng được tạo bằng OpenCV~\cite{bradski2000opencv} trong \texttt{khiem\_xu\_ly\_anh.py}:
+\begin{itemize}
+    \item \textbf{Nhánh A (Ảnh xám gốc):} Đọc nguyên bản 1 kênh \texttt{uint8} và chuẩn hóa kích thước $224\times 224$ bằng nội suy diện tích (\texttt{cv2.INTER\_AREA}), giữ nguyên phân bố cường độ sáng ban đầu làm mốc đối chứng.
+    \item \textbf{Nhánh B (CLAHE):} Cân bằng lược đồ xám toàn cục (\textit{HE})~\cite{gonzalez2018dip} dễ khuếch đại nhiễu ở vùng mô đồng nhất và gây bão hòa sáng ở vùng xương đặc. Do đó, nhánh B áp dụng cân bằng lược đồ xám thích nghi giới hạn tương phản \textbf{CLAHE}~\cite{zuiderveld1994clahe} với lưới $8\times 8$ ô (\texttt{tileGridSize=(8,8)}) và ngưỡng cắt \texttt{clipLimit = 2.0}; phần tần suất vượt ngưỡng được phân bổ đều cho các mức xám trước khi tính hàm tích lũy và nội suy song tuyến tính giữa các ô.
+    \item \textbf{Nhánh C (CLAHE + Lọc Bilateral):} Áp dụng bộ lọc bảo toàn biên \textbf{Bilateral}~\cite{tomasi1998bilateral} lên ảnh nhánh B với tham số $d=7$, $\sigma_r = 50$, $\sigma_s = 50$:
+    \begin{equation}
+    I_{\text{BF}}(p) = \frac{1}{W_p}\sum_{q \in \Omega_p} \exp\!\left(-\frac{\|p - q\|^2}{2\sigma_s^2}\right) \exp\!\left(-\frac{|I(p) - I(q)|^2}{2\sigma_r^2}\right) I(q),
+    \label{eq:bilateral}
+    \end{equation}
+    trong đó $W_p$ là tổng trọng số chuẩn hóa trên lân cận $\Omega_p$. Trọng số chênh lệch mức xám giảm nhanh qua ranh giới xương--khe khớp, giúp làm mịn nhiễu hạt do CLAHE gây ra mà hạn chế nhòe biên chính (Hình~\ref{fig:prep_abc}).
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{preprocessing/preprocessing_abc_comparison.png}
+\caption[So sánh tiền xử lý A, B và C trên ảnh tương phản thấp]{Ảnh X-quang độ tương phản thấp (\texttt{9048979R.png}, KL-0, $\sigma=8{,}57$) kèm lược đồ mức xám qua nhánh A (gốc), HE toàn cục (tham chiếu lý thuyết, không huấn luyện), nhánh B (CLAHE) và nhánh C (CLAHE + Bilateral).}
+\label{fig:prep_abc}
+\end{figure}
+
+\subsection{Định vị vùng khe khớp gối (ROI)}
+\label{subsec:roi}
+Vùng khe khớp chày--đùi được định vị tự động trong hàm \texttt{tim\_roi} (\texttt{khiem\_xu\_ly\_anh.py}) dựa trên hồ sơ cường độ sáng theo chiều dọc trên ảnh nhánh B:
+\begin{enumerate}
+    \item Tính cường độ trung bình theo từng hàng $y$ trong dải giữa $x \in [\lfloor 0{,}25W \rfloor, \lfloor 0{,}75W \rfloor]$ để loại bỏ viền nền tối hai bên: $\bar{I}(y) = \frac{1}{x_1 - x_0}\sum_{x=x_0}^{x_1-1} I_B(y, x)$.
+    \item Làm mịn tín hiệu 1D bằng bộ lọc Gaussian dọc $(1, 15)$ thu được $\tilde{I}(y)$, rồi tìm cực tiểu trong vùng trung tâm $y \in [\lfloor 0{,}30H \rfloor, \lfloor 0{,}70H \rfloor]$: $c_y = \arg\min_y \tilde{I}(y)$.
+    \item Nếu biên độ tương phản $\Delta = \max\tilde{I} - \min\tilde{I} > 8$, gán phương pháp \texttt{profile}; ngược lại kích hoạt dự phòng \texttt{fallback\_giua} ($c_y = \lfloor H/2 \rfloor$).
+\end{enumerate}
+
+Khung ROI đầu ra có kích thước $w = 156$, $h = 78$, $x = 34$ và $y = \operatorname{clip}(c_y - 39, 0, 146)$. Trên toàn bộ 8.260 ảnh, có 8.259 ảnh xác định thành công bằng \texttt{profile} và chỉ 1 ảnh (\texttt{KL\_4/9671958L.png}) kích hoạt \texttt{fallback\_giua} do khe khớp gần như xóa hẹp hoàn toàn (Hình~\ref{fig:roi_profile}). Tọa độ ROI được lưu đầy đủ trong \texttt{roi.csv} phục vụ kiểm tra trực quan và phân tích lỗi; trong 12 thí nghiệm hiện tại, nhánh C vẫn sử dụng ảnh toàn khung $224\times 224$ chưa cắt theo khung ROI này.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{roi/roi_profile_demo.png}
+\caption[Cơ chế định vị ROI theo hồ sơ cường độ dọc]{Định vị ROI trên \texttt{9003175L.png} (KL-0, \texttt{profile}, $\Delta = 64{,}2$) và ca dự phòng duy nhất \texttt{9671958L.png} (KL-4, \texttt{fallback\_giua}, $\Delta = 6{,}4$).}
+\label{fig:roi_profile}
+\end{figure}
+
+\subsection{Trích xuất đặc trưng HOG và GLCM}
+\label{subsec:features}
+Theo \texttt{notebooks/03\_An\_TrichDacTrung.ipynb} và \texttt{scripts/extract\_features.py} (thư viện \texttt{scikit-image}~\cite{vanderwalt2014scikit}), mỗi ảnh $224\times 224$ của cả ba nhánh được thu nhỏ về $128\times 128$ bằng nội suy song tuyến tính trước khi trích xuất 1.772 đặc trưng kiểu \texttt{float32}:
+
+\paragraph{Đặc trưng hình dạng HOG (1.764 chiều).}
+Tại mỗi điểm ảnh $(x,y)$, độ lớn $m(x,y)$ và hướng không dấu $\theta(x,y) \in [0^\circ, 180^\circ)$ được tính từ sai phân trung tâm $g_x, g_y$~\cite{dalal2005hog}:
+\begin{equation}
+m(x,y) = \sqrt{g_x^2 + g_y^2}, \qquad \theta(x,y) = \arctan2(g_y, g_x) \bmod 180^\circ.
+\label{eq:hog_grad}
+\end{equation}
+Ảnh $128\times 128$ chia thành lưới $8\times 8$ ô kích thước $16\times 16$ pixel, mỗi ô gồm 9 thùng hướng ($20^\circ$/thùng), gom theo khối trượt $2\times 2$ ô chuẩn hóa \texttt{L2-Hys}, tạo ra $7 \times 7 \times 2 \times 2 \times 9 = 1.764$ đặc trưng (Hình~\ref{fig:hog_demo}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{preprocessing/hog_visualization_demo.png}
+\caption[Minh họa biểu đồ hướng gradient HOG giữa KL-0 và KL-4]{Trực quan hóa gradient HOG trên lưới ô $16\times 16$ giữa ảnh bình thường \texttt{9003175L} (KL-0) và thoái hóa nặng \texttt{9012867R} (KL-4).}
+\label{fig:hog_demo}
+\end{figure}
+
+\paragraph{Đặc trưng kết cấu GLCM (8 chiều).}
+Ảnh được lượng tử về $N_g = 16$ mức xám (\texttt{anh // 16}) để tính ma trận đồng xuất hiện đối xứng, chuẩn hóa $P_{d,\phi}(i,j)$~\cite{haralick1973textural} tại hai khoảng cách $d \in \{1, 2\}$ và bốn hướng $\phi \in \{0^\circ, 45^\circ, 90^\circ, 135^\circ\}$. Trung bình theo bốn hướng của bốn đại lượng thống kê tạo $2 \times 4 = 8$ chiều:
+\begin{align}
+\text{Contrast} &= \sum_{i,j} (i - j)^2 P(i, j), &
+\text{Homogeneity} &= \sum_{i,j} \frac{P(i, j)}{1 + (i - j)^2}, \label{eq:glcm1}\\
+\text{Energy} &= \sqrt{\sum_{i,j} P(i, j)^2}, &
+\text{Correlation} &= \sum_{i,j} \frac{(i - \mu_i)(j - \mu_j)}{\sigma_i \sigma_j} P(i, j). \label{eq:glcm2}
+\end{align}
+
+\input{tables/feature_sample}
+
+\subsection{Thuật toán học máy và thước đo đánh giá}
+\label{subsec:ml_models}
+Bốn thuật toán phân loại đa lớp trong \texttt{scikit-learn}~\cite{pedregosa2011scikit} được thực nghiệm với \texttt{random\_state = 42}:
+\begin{enumerate}
+    \item \textbf{Logistic Regression:} Hồi quy Softmax đa lớp có điều chuẩn $L_2$ điều khiển bởi hệ số $C$, giải bằng \texttt{lbfgs} (\texttt{max\_iter=5000}), bọc trong \texttt{Pipeline} cùng \texttt{StandardScaler} chỉ khớp trên tập huấn luyện:
+    \begin{equation}
+    P(y = k \mid \mathbf{x}) = \frac{\exp(\mathbf{w}_k^\top \mathbf{x} + b_k)}{\sum_{c=0}^{4} \exp(\mathbf{w}_c^\top \mathbf{x} + b_c)}, \quad \min_{\mathbf{W},\mathbf{b}} \frac{1}{2}\|\mathbf{W}\|_F^2 - C\sum_{n=1}^{N}\log P(y_n \mid \mathbf{x}_n).
+    \end{equation}
+    \item \textbf{K-Nearest Neighbors (KNN):} Phân loại phi tham số theo đa số trong $K$ láng giềng gần nhất sau chuẩn hóa \texttt{StandardScaler}, khảo sát hai độ đo khoảng cách Euclid ($L_2$) và Cosine ($1 - \frac{\mathbf{x}^\top \mathbf{z}}{\|\mathbf{x}\|_2\|\mathbf{z}\|_2}$).
+    \item \textbf{Decision Tree (CART):} Cây quyết định phân chia nhị phân theo tiêu chuẩn giảm độ bất thuần Gini $\text{Gini}(t) = 1 - \sum_{k=0}^{4} p_{t,k}^2$, không chuẩn hóa thang đo, kiểm soát quá khớp qua \texttt{max\_depth} và \texttt{min\_samples\_leaf}.
+    \item \textbf{Gaussian Naive Bayes (GNB):} Phân loại Bayes dưới giả định độc lập có điều kiện theo phân phối chuẩn $x_j \mid (y=k) \sim \mathcal{N}(\mu_{kj}, \sigma_{kj}^2 + \epsilon)$ với tham số làm trơn phương sai $\epsilon$ (\texttt{var\_smoothing}).
+\end{enumerate}
+
+Do dữ liệu mất cân bằng lớp và nhãn mang tính thứ tự, mô hình được đánh giá đồng thời qua \textbf{Accuracy}, \textbf{Macro-F1} $= \frac{1}{5}\sum_{k=0}^{4}\text{F1}_k$ (trung bình công bằng 5 lớp), \textbf{Weighted-F1}, sai số tuyệt đối theo bậc $\text{MAE}_{\text{KL}} = \frac{1}{N}\sum_{n=1}^{N}|y_n - \hat{y}_n|$, và hệ số đồng thuận \textbf{Quadratic Weighted Kappa (QWK)}~\cite{cohen1968weighted}:
+\begin{equation}
+\kappa_w = 1 - \frac{\sum_{i,j} w_{ij} O_{ij}}{\sum_{i,j} w_{ij} E_{ij}}, \qquad w_{ij} = \frac{(i - j)^2}{16},
+\label{eq:qwk}
+\end{equation}
+với $O_{ij}$ là ma trận nhầm lẫn quan sát và $E_{ij}$ là ma trận kỳ vọng độc lập. \textbf{Macro-F1} trên Validation là tiêu chí khóa mô hình chính (phá hòa theo QWK cao hơn, $\text{MAE}_{\text{KL}}$ thấp hơn, Accuracy cao hơn). Cấu hình thắng duy nhất được huấn luyện lại trên Train+Validation ($n=6.604$) và đánh giá đúng một lần trên Test ($n=1.656$).

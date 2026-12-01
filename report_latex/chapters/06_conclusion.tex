@@ -1,0 +1,11 @@
+% ============================================================================
+% PHẦN 7.1: KẾT LUẬN (chapters/06_conclusion.tex)
+% ============================================================================
+\section{KẾT LUẬN}
+\label{sec:conclusion}
+
+Thực nghiệm đối chứng 12 cấu hình (3 nhánh ảnh $\times$ 4 thuật toán học máy cổ điển) trên 8.260 ảnh X-quang khớp gối \texttt{kneeKL224} tách theo bệnh nhân cho thấy hiệu quả tiền xử lý ảnh số phụ thuộc chặt chẽ vào thuật toán phân loại và bản chất đặc trưng. Khi dùng vector 1.772 đặc trưng HOG+GLCM, \textbf{Logistic Regression} ($C=0{,}1$, \texttt{StandardScaler}) vượt trội rõ rệt các thuật toán còn lại trên cả ba nhánh ảnh, đạt kết quả cao nhất trên \textbf{nhánh A (ảnh xám gốc)} thay vì ảnh đã qua CLAHE (nhánh B) hay CLAHE kết hợp lọc Bilateral toàn ảnh (nhánh C). Đánh giá độc lập một lần duy nhất trên 1.656 ảnh Test đạt Accuracy $0{,}4903$, Macro-F1 $0{,}4503$, QWK $0{,}6055$, $\text{MAE}_{\text{KL}} = 0{,}6993$ và $83{,}27\%$ dự đoán sai lệch tối đa $\pm 1$ bậc KL.
+
+Nghiên cứu còn bốn hạn chế thực tế: (i) nhánh C mới dừng ở tiền xử lý toàn ảnh $224\times 224$ và chưa cắt vùng khe khớp theo tọa độ \texttt{roi.csv}, nên chưa kiểm chứng định lượng tác động của ROI; (ii) đặc trưng HOG trên lưới cố định cỡ $128\times 128$ nhạy với dịch chuyển vị trí khe khớp, dị vật kim loại ngoài khe khớp (như vít phẫu thuật ở \texttt{9663428L}) và mất chi tiết vi mô để phân tách \texttt{KL-1} ($\text{F1}=0{,}1758$); (iii) hàm mất mát đa lớp danh nghĩa chưa khai thác trực tiếp tính thứ tự của thang KL; và (iv) mất cân bằng lớp ($12{,}96:1$) gây xu hướng dự đoán thấp hơn nhãn thật ($57{,}11\%$ lỗi, hạ bậc $39{,}2\%$ ca \texttt{KL-4}).
+
+Các hướng phát triển trực tiếp cho giai đoạn tiếp theo gồm: (1) bổ sung thực nghiệm nhánh cắt ROI thật theo \texttt{roi.csv} kèm căn chỉnh tâm khe khớp nhằm loại bỏ nền đen và dị vật ngoài khớp; (2) áp dụng xử lý mất cân bằng lớp (\texttt{class\_weight="balanced"} đã cải thiện Macro-F1 Validation từ $0{,}4793$ lên $0{,}4891$ và QWK lên $0{,}6035$) kết hợp hồi quy thứ tự hoặc tối ưu ngưỡng theo QWK trên Validation; (3) thay CLAHE đồng loạt bằng chuẩn hóa tương phản có điều kiện cho nhóm ảnh cực tối; và (4) so sánh với mạng nơ-ron tích chập tinh chỉnh ở độ phân giải $224\times 224$ với hàm mất mát thứ tự.

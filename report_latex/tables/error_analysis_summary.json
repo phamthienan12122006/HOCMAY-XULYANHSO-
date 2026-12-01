@@ -1,0 +1,125 @@
+{
+  "n_test": 1656,
+  "n_correct": 812,
+  "n_errors": 844,
+  "error_rate_pct": 50.97,
+  "err_eq_1": 567,
+  "err_eq_1_pct_of_errors": 67.18,
+  "err_eq_2": 242,
+  "err_eq_3": 33,
+  "err_eq_4": 2,
+  "err_ge_2": 277,
+  "err_ge_2_pct_of_errors": 32.82,
+  "under_grading": 482,
+  "over_grading": 362,
+  "cases": [
+    {
+      "case": 1,
+      "image_id": "9001400L",
+      "patient_id": "9001400",
+      "y_true": 1,
+      "y_pred": 0,
+      "abs_error": 1,
+      "raw_mean": 146.16,
+      "raw_std": 36.51,
+      "clahe_std": 39.4,
+      "roi": [
+        34,
+        92,
+        156,
+        78
+      ],
+      "roi_method": "profile"
+    },
+    {
+      "case": 2,
+      "image_id": "9071924L",
+      "patient_id": "9071924",
+      "y_true": 2,
+      "y_pred": 1,
+      "abs_error": 1,
+      "raw_mean": 110.05,
+      "raw_std": 16.93,
+      "clahe_std": 25.41,
+      "roi": [
+        34,
+        83,
+        156,
+        78
+      ],
+      "roi_method": "profile"
+    },
+    {
+      "case": 3,
+      "image_id": "9012867R",
+      "patient_id": "9012867",
+      "y_true": 4,
+      "y_pred": 3,
+      "abs_error": 1,
+      "raw_mean": 181.52,
+      "raw_std": 60.73,
+      "clahe_std": 58.58,
+      "roi": [
+        34,
+        90,
+        156,
+        78
+      ],
+      "roi_method": "profile"
+    },
+    {
+      "case": 4,
+      "image_id": "9048789L",
+      "patient_id": "9048789",
+      "y_true": 4,
+      "y_pred": 1,
+      "abs_error": 3,
+      "raw_mean": 166.11,
+      "raw_std": 40.75,
+      "clahe_std": 42.67,
+      "roi": [
+        34,
+        101,
+        156,
+        78
+      ],
+      "roi_method": "profile"
+    },
+    {
+      "case": 5,
+      "image_id": "9018389L",
+      "patient_id": "9018389",
+      "y_true": 3,
+      "y_pred": 0,
+      "abs_error": 3,
+      "raw_mean": 136.83,
+      "raw_std": 33.2,
+      "clahe_std": 36.93,
+      "roi": [
+        34,
+        116,
+        156,
+        78
+      ],
+      "roi_method": "profile"
+    },
+    {
+      "case": 6,
+      "image_id": "9009957L",
+      "patient_id": "9009957",
+      "y_true": 0,
+      "y_pred": 2,
+      "abs_error": 2,
+      "raw_mean": 148.69,
+      "raw_std": 32.07,
+      "clahe_std": 36.11,
+      "roi": [
+        34,
+        116,
+        156,
+        78
+      ],
+      "roi_method": "profile"
+    }
+  ]
+}

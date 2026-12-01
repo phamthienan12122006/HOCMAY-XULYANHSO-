@@ -1,0 +1,14 @@
+% ============================================================================
+% PHẦN 2: TÓM TẮT (chapters/01_abstract.tex)
+% ============================================================================
+\section*{TÓM TẮT}
+\addcontentsline{toc}{section}{Tóm tắt (Abstract)}
+
+Thoái hóa khớp gối là bệnh lý cơ xương khớp phổ biến, thường được đánh giá trên ảnh X-quang theo thang đo năm mức Kellgren--Lawrence (KL 0--4). Phân loại tự động năm mức KL gặp hai trở ngại lớn: ranh giới hình thái mờ nhạt giữa các bậc liền kề và mất cân bằng lớp nghiêm trọng (\texttt{KL-0} gấp $12{,}96$ lần \texttt{KL-4}). Nghiên cứu thực nghiệm có kiểm soát trên 8.260 ảnh X-quang khớp gối ($224\times 224$) của 4.130 bệnh nhân từ bộ dữ liệu \texttt{kneeKL224} (Mendeley Data, nguồn OAI), duy trì phân tập theo bệnh nhân không rò rỉ gồm 5.778 ảnh Train, 826 ảnh Validation và 1.656 ảnh Test.
+
+Ba phiên bản ảnh được xây dựng theo quy trình tiền xử lý số: nhánh A (ảnh xám gốc), nhánh B (tăng tương phản CLAHE) và nhánh C (CLAHE kết hợp lọc Bilateral toàn ảnh; tọa độ vùng khe khớp ROI được định vị tự động lưu tại \texttt{roi.csv} cho 8.260 ảnh nhưng chưa cắt vào nhánh C). Mỗi ảnh được biểu diễn đồng nhất bởi vector 1.772 đặc trưng gồm 1.764 chiều HOG và 8 chiều GLCM, sau đó huấn luyện đối chứng 12 cấu hình (3 nhánh ảnh $\times$ 4 thuật toán: Logistic Regression, KNN, Decision Tree và Gaussian Naive Bayes) với 60 bộ siêu tham số trên Validation.
+
+Trên Validation, Logistic Regression ($C=0{,}1$, \texttt{StandardScaler}) trên nhánh A đạt kết quả cao nhất với Accuracy $0{,}4891$, Macro-F1 $0{,}4793$, QWK $0{,}5832$ và $\text{MAE}_{\text{KL}} = 0{,}7167$. Việc áp dụng CLAHE đại trà làm giảm hiệu năng của Logistic Regression (Macro-F1 xuống $0{,}4515$) do khuếch đại nhiễu hạt cục bộ, trong khi lọc Bilateral cải thiện riêng KNN (lên $0{,}3620$). Sau khi khóa cấu hình tối ưu và huấn luyện lại trên hợp nhất Train+Validation (6.604 ảnh), đánh giá duy nhất một lần trên tập Test độc lập (1.656 ảnh) đạt Accuracy $0{,}4903$, Macro-F1 $0{,}4503$, Weighted-F1 $0{,}4772$, QWK $0{,}6055$, $\text{MAE}_{\text{KL}} = 0{,}6993$ và $83{,}27\%$ dự đoán lệch tối đa $\pm 1$ bậc KL. Phân tích 844 ca dự đoán sai cùng quan sát trực tiếp 8 ảnh tiêu biểu cho thấy $57{,}11\%$ lỗi mang xu hướng dự đoán thấp hơn nhãn thật, nút thắt lớn nhất nằm ở lớp \texttt{KL-1} ($\text{F1} = 0{,}1758$), đồng thời bộc lộ độ nhạy của HOG lưới cố định trước dịch chuyển vị trí khe khớp, phơi sáng cực đoan và dị vật kim loại ngoài khe khớp.
+
+\vspace{0.35cm}
+\noindent\textbf{Từ khóa:} Thoái hóa khớp gối, Kellgren--Lawrence, X-quang khớp gối, CLAHE, lọc Bilateral, HOG, GLCM, Học máy cổ điển, Quadratic Weighted Kappa.

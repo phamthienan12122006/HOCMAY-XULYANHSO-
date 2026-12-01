@@ -1,0 +1,47 @@
+% ============================================================================
+% PHẦN 3: GIỚI THIỆU (chapters/02_introduction.tex)
+% ============================================================================
+\section{GIỚI THIỆU}
+\label{sec:introduction}
+
+\subsection{Bối cảnh lâm sàng và thang phân loại Kellgren--Lawrence}
+Thoái hóa khớp gối (\textit{Knee Osteoarthritis -- KOA}) là bệnh lý cơ xương khớp mạn tính đặc trưng bởi bào mòn sụn khớp, hẹp khe khớp, xơ cứng xương dưới sụn và hình thành gai xương rìa khớp. Chụp X-quang khớp gối tư thế thẳng chịu lực là phương tiện chẩn đoán đầu tay nhờ chi phí thấp, triển khai nhanh và phản ánh trực tiếp biến đổi hình thái xương--khớp~\cite{peterfy2008oai,tiulpin2018automatic}. Tuy nhiên, đánh giá phim thủ công phụ thuộc mạnh vào kinh nghiệm bác sĩ và chịu sai lệch giữa các người đọc (\textit{inter-observer variability}), đặc biệt ở giai đoạn sớm.
+
+Hệ thống Kellgren--Lawrence~\cite{kellgren1957radiological} chuẩn hóa mức độ tổn thương thành năm bậc có thứ tự từ \textbf{KL-0} đến \textbf{KL-4} (Bảng~\ref{tab:kl_grading}), được áp dụng rộng rãi trong nghiên cứu \textit{Osteoarthritis Initiative} (OAI)~\cite{peterfy2008oai}.
+
+\begin{table}[H]
+\centering
+\caption[Thang phân loại Kellgren--Lawrence (KL 0--4)]{Đặc trưng hình thái X-quang khớp gối theo thang Kellgren--Lawrence (KL 0--4)~\cite{kellgren1957radiological}}
+\label{tab:kl_grading}
+\small
+\begin{tabularx}{\textwidth}{C{1.5cm}L{3.1cm}Y}
+\toprule
+\rowcolor{HCMUELightBlue}
+\textbf{Bậc KL} & \textbf{Mức độ lâm sàng} & \textbf{Đặc trưng hình ảnh X-quang} \\
+\midrule
+KL-0 & Bình thường (\textit{Normal}) & Không có dấu hiệu thoái hóa; khe khớp đều, không gai xương hay xơ cứng dưới sụn. \\
+KL-1 & Nghi ngờ (\textit{Doubtful}) & Nghi ngờ gai xương nhỏ ở rìa khớp và có khả năng hẹp nhẹ khe khớp. \\
+KL-2 & Nhẹ (\textit{Minimal}) & Gai xương rõ ràng kèm khả năng hẹp khe khớp nhẹ. \\
+KL-3 & Trung bình (\textit{Moderate}) & Nhiều gai xương vừa, hẹp khe khớp rõ, có xơ cứng dưới sụn và khả năng biến dạng đầu xương. \\
+KL-4 & Nặng (\textit{Severe}) & Gai xương lớn, khe khớp hẹp nặng hoặc xóa hẹp, xơ cứng rõ và biến dạng đầu xương nặng. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Thách thức kỹ thuật của bài toán}
+Phân loại tự động năm bậc KL từ ảnh X-quang đối mặt bốn vấn đề cốt lõi:
+\begin{itemize}
+    \item \textbf{Chuyển tiếp liên tục giữa các bậc liền kề:} Ranh giới hình ảnh giữa \texttt{KL-0} và \texttt{KL-1} hay \texttt{KL-1} và \texttt{KL-2} rất tinh tế~\cite{tiulpin2018automatic,chen2019ordinal}, khiến sai sót tập trung ở các lớp kề nhau.
+    \item \textbf{Biến thiên chất lượng phơi sáng:} Ảnh thu thập đa trung tâm chênh lệch mạnh về độ sáng nền, tương phản và độ nét; kiểm toán tập ảnh gốc ghi nhận 115 ảnh có độ lệch chuẩn cường độ thấp ($\sigma < 15{,}0$).
+    \item \textbf{Mất cân bằng lớp mạnh:} Trong bộ dữ liệu \texttt{kneeKL224}~\cite{chen2018mendeley}, \texttt{KL-0} chiếm $39{,}38\%$ trong khi \texttt{KL-4} chỉ chiếm $3{,}04\%$ (tỷ lệ $12{,}96:1$). Đánh giá thuần theo Accuracy dễ che khuất sai sót ở các lớp ít mẫu.
+    \item \textbf{Rò rỉ dữ liệu theo bệnh nhân:} Mỗi bệnh nhân có hai ảnh gối trái và phải với cấu trúc xương tương đồng; chia tập ở mức ảnh thay vì mã bệnh nhân (\texttt{patient\_id}) sẽ làm sai lệch kết quả đánh giá.
+\end{itemize}
+
+\subsection{Mục tiêu và phạm vi nghiên cứu}
+Đề tài đánh giá định lượng tác động của chuỗi tiền xử lý ảnh số lên hiệu năng phân loại KL 0--4 của bốn thuật toán học máy cổ điển khi cố định hoàn toàn bộ dữ liệu, quy ước tách tập theo bệnh nhân và bộ đặc trưng đầu vào.
+
+\begin{researchbox}[Câu hỏi nghiên cứu]
+\textit{``Khi giữ nguyên tập ảnh, bộ đặc trưng HOG+GLCM và thuật toán phân loại, việc tăng tương phản (CLAHE) và lọc nhiễu (Bilateral) làm thay đổi kết quả phân loại KL 0--4 như thế nào so với ảnh gốc?''}
+\end{researchbox}
+
+Thực nghiệm sử dụng 8.260 ảnh chuẩn \texttt{kneeKL224} của 4.130 bệnh nhân từ Mendeley Data~\cite{chen2018mendeley}, không trộn nguồn ngoài. Nhóm kiểm chứng toàn vẹn dữ liệu, xây dựng ba nhánh tiền xử lý A/B/C kèm định vị tọa độ khe khớp (\texttt{roi.csv}), trích xuất đồng nhất 1.772 đặc trưng HOG+GLCM, thực hiện đối chứng 12 cấu hình (3 nhánh $\times$ 4 thuật toán: Logistic Regression, KNN, Decision Tree, Gaussian Naive Bayes) trên Validation, đánh giá đúng một lần trên Test và phân tích nguyên nhân dự đoán sai trên ảnh thực tế. Tọa độ ROI đã được định vị cho toàn bộ 8.260 ảnh nhưng chưa cắt vào nhánh C trong đợt thực nghiệm này; báo cáo ghi nhận minh bạch phạm vi này và phân tích riêng tác động tiềm năng của ROI trên các trường hợp lỗi.

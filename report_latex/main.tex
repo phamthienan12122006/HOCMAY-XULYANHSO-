@@ -1,0 +1,65 @@
+% ============================================================================
+% TỆP CHÍNH BIÊN DỊCH BÁO CÁO KHOA HỌC (main.tex)
+% Biên dịch bằng XeLaTeX + BibTeX:
+%   xelatex -output-directory=build main.tex
+%   bibtex build/main
+%   xelatex -output-directory=build main.tex
+%   xelatex -output-directory=build main.tex
+% ============================================================================
+\documentclass[12pt,a4paper]{article}
+
+\input{config}
+\setcounter{tocdepth}{2}
+
+\begin{document}
+
+% ==================== PHẦN 1: TRANG BÌA ====================
+\input{frontmatter/cover}
+
+% ==================== PHÂN CÔNG, MỤC LỤC & DANH MỤC ====================
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\input{frontmatter/assignment}
+
+\clearpage
+\begingroup
+\small
+\setstretch{1.08}
+\tableofcontents
+\clearpage
+\listoffigures
+\vspace{0.45cm}
+\listoftables
+\endgroup
+
+% ==================== PHẦN 2: ABSTRACT (TÓM TẮT) ====================
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\input{chapters/01_abstract}
+
+% ==================== PHẦN 3: INTRODUCTION (GIỚI THIỆU) ====================
+\vspace{0.35cm}
+\input{chapters/02_introduction}
+
+% ==================== PHẦN 4: RELATED WORKS (CÁC NGHIÊN CỨU LIÊN QUAN) ====================
+\vspace{0.2cm}
+\input{chapters/03_related_works}
+
+% ==================== PHẦN 5: METHODS (PHƯƠNG PHÁP NGHIÊN CỨU) ====================
+\clearpage
+\input{chapters/04_methods}
+
+% ==================== PHẦN 6: EXPERIMENTS (THỰC NGHIỆM VÀ KẾT QUẢ) ====================
+\vspace{0.3cm}
+\input{chapters/05_experiments}
+
+% ==================== PHẦN 7: CONCLUSION & REFERENCES ====================
+\vspace{0.25cm}
+\input{chapters/06_conclusion}
+
+\vspace{0.25cm}
+\input{chapters/07_references}
+
+\end{document}

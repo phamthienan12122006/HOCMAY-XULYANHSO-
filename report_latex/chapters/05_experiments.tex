@@ -1,0 +1,131 @@
+% ============================================================================
+% PHẦN 6: THỰC NGHIỆM VÀ KẾT QUẢ (chapters/05_experiments.tex)
+% Mọi số liệu đồng bộ trực tiếp từ results/ và evaluation_test/
+% ============================================================================
+\section{THỰC NGHIỆM VÀ KẾT QUẢ}
+\label{sec:experiments}
+
+\subsection{Thiết lập thực nghiệm và kiểm toán đặc trưng}
+\label{subsec:exp_setup}
+Môi trường thực nghiệm sử dụng Python 3.11.9, \texttt{scikit-learn} 1.9.1, \texttt{NumPy} 2.4.6, \texttt{Pandas} 3.0.6, \texttt{OpenCV} 5.1.0 và \texttt{scikit-image} 0.26.0 với hạt giống cố định \texttt{random\_state = 42}. Trước khi huấn luyện, cả ba bảng đặc trưng \texttt{features\_A/B/C.csv} đều vượt qua 10/10 kiểm định toàn vẹn: đủ 8.260 hàng khớp 1--1 theo \texttt{image\_id} với \texttt{manifest.csv} và \texttt{split.csv}, 0 giá trị \texttt{NaN}/\texttt{Inf}, 0 cột phương sai bằng 0 và 0 rò rỉ bệnh nhân giữa Train (5.778 ảnh / 2.889 bệnh nhân), Validation (826 ảnh / 413 bệnh nhân) và Test (1.656 ảnh / 828 bệnh nhân). Giá trị lớn nhất của \texttt{glcm\_contrast\_d2} tăng từ $1{,}0031$ ở nhánh A lên $2{,}1594$ ở nhánh B (CLAHE) và giảm về $1{,}4714$ ở nhánh C (CLAHE + Bilateral), phản ánh trực tiếp sự gia tăng rồi làm dịu tương phản cục bộ sau lọc nhiễu.
+
+Tổng cộng 60 bộ siêu tham số (20 cấu hình/nhánh $\times$ 3 nhánh) được tinh chỉnh trên tập Train và đánh giá trên Validation (Bảng~\ref{tab:hyper_grid}). Tất cả 9 cấu hình Logistic Regression đều hội tụ hoàn toàn sau 465--1.581 vòng lặp với 0 cảnh báo hội tụ (\texttt{ConvergenceWarning}).
+
+\begin{table}[H]
+\centering
+\caption[Lưới siêu tham số thử nghiệm cho bốn thuật toán học máy]{Lưới siêu tham số thử nghiệm trên từng nhánh ảnh A, B và C (tổng 60 lượt huấn luyện trên Train $\rightarrow$ Validation)}
+\label{tab:hyper_grid}
+\small
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{L{3.5cm}C{2.85cm}Y C{1.45cm}}
+\toprule
+\rowcolor{HCMUELightBlue}
+\textbf{Thuật toán} & \textbf{Chuẩn hóa} & \textbf{Lưới siêu tham số thử nghiệm} & \textbf{Cấu hình} \\
+\midrule
+Logistic Regression & \texttt{StandardScaler} & $C \in \{0{,}1;\; 1{,}0;\; 10{,}0\}$, \texttt{solver="lbfgs"}, \texttt{max\_iter=5000} & 3 \\
+KNN & \texttt{StandardScaler} & $k \in \{3;\; 7;\; 15\}$, \texttt{metric} $\in \{\text{euclidean},\; \text{cosine}\}$ & 6 \\
+Decision Tree & Không & \texttt{max\_depth} $\in \{5;\; 10;\; 20\}$, \texttt{min\_samples\_leaf} $\in \{1;\; 2;\; 5\}$ & 9 \\
+Gaussian Naive Bayes & Không & \texttt{var\_smoothing} $\epsilon \in \{10^{-9};\; 10^{-7}\}$ & 2 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Kết quả 12 thí nghiệm trên tập Validation}
+\label{subsec:val_results}
+\input{tables/validation_12_models}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.78\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{results/macro_f1_comparison.png}
+    \caption{Macro-F1 trên Validation}
+\end{subfigure}
+
+\vspace{0.22cm}
+\begin{subfigure}[b]{0.78\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{results/qwk_comparison.png}
+    \caption{Quadratic Weighted Kappa (QWK) trên Validation}
+\end{subfigure}
+\caption[So sánh Macro-F1 và QWK của 12 cấu hình trên tập Validation]{Đối chiếu Macro-F1 và QWK trên tập Validation ($n=826$) giữa ba nhánh ảnh A, B, C và bốn thuật toán học máy.}
+\label{fig:val_compare}
+\end{figure}
+
+Bốn quy luật thực nghiệm nổi bật từ Bảng~\ref{tab:val_12_models} và Hình~\ref{fig:val_compare}:
+\begin{itemize}
+    \item \textbf{Ưu thế vượt trội của Logistic Regression:} Dẫn đầu trên cả ba nhánh ảnh ở mọi thước đo chính (Macro-F1 trung bình $0{,}4617$, QWK trung bình $0{,}5680$, $\text{MAE}_{\text{KL}} = 0{,}7413$). Mức điều chuẩn mạnh $C=0{,}1$ luôn vượt trội $C=1{,}0$ và $C=10{,}0$ trên cả ba nhánh (ví dụ nhánh A: Macro-F1 giảm đều từ $0{,}4793 \rightarrow 0{,}4389 \rightarrow 0{,}4130$), phù hợp với bài toán số chiều lớn ($d=1.772$ trên $5.778$ mẫu huấn luyện).
+    \item \textbf{Sai lệch nếu chỉ chọn mô hình theo Accuracy:} KNN đạt Accuracy trung bình cao thứ hai ($0{,}4326$, vượt Gaussian Naive Bayes $0{,}3866$), nhưng Macro-F1 ($0{,}3343$) và QWK ($0{,}3236$) thấp hơn hẳn Gaussian Naive Bayes ($0{,}3620$ và $0{,}4295$) do dự đoán dồn vào lớp đa số \texttt{KL-0}. Trên cả ba nhánh, khoảng cách \texttt{cosine} giúp KNN tăng Macro-F1 thêm $+0{,}081$ đến $+0{,}099$ so với \texttt{euclidean} nhờ thích hợp với vector HOG chuẩn hóa. Decision Tree đạt kết quả thấp nhất (Macro-F1 trung bình $0{,}3179$, QWK $0{,}2798$) do cây đơn lẻ dễ quá khớp trên 1.772 chiều liên tục.
+    \item \textbf{Tác động khác nhau của tiền xử lý A/B/C theo thuật toán:} Áp dụng CLAHE (nhánh B) làm giảm Macro-F1 của Logistic Regression ($0{,}4793 \rightarrow 0{,}4515$), KNN (QWK $0{,}3636 \rightarrow 0{,}2598$) và Decision Tree ($0{,}3314 \rightarrow 0{,}3233$). Nguyên nhân nhất quán với cơ chế đặc trưng là HOG đã tự chuẩn hóa tương phản cục bộ theo khối \texttt{L2-Hys}, trong khi CLAHE làm tăng nhiễu hạt X-quang ở vùng xương phẳng. Thêm lọc Bilateral (nhánh C) giúp KNN cải thiện rõ rệt (Macro-F1 lên $0{,}3620$, cao nhất trong ba nhánh của KNN) và nâng nhẹ Logistic Regression so với nhánh B ($0{,}4544$), nhưng vẫn kém ảnh gốc A ($0{,}4793$). Ngược lại, Gaussian Naive Bayes đạt QWK cao nhất ở nhánh B ($0{,}4604$ so với $0{,}3987$ ở A).
+    \item \textbf{Khảo sát bổ sung về cân bằng lớp (tách riêng trên Validation):} Thử nghiệm riêng \texttt{class\_weight="balanced"} trên nhánh A giúp Logistic Regression ($C=0{,}1$) tăng Macro-F1 Validation từ $0{,}4793$ lên $0{,}4891$ và QWK từ $0{,}5832$ lên $0{,}6035$ (đổi lại Accuracy giảm về $0{,}4746$). Kết quả này được lưu tách biệt để tham khảo hướng cải thiện, không sử dụng để thay đổi mô hình đã khóa cho tập Test.
+\end{itemize}
+
+\subsection{Đánh giá cuối cùng trên tập Test độc lập}
+\label{subsec:test_results}
+Mô hình đứng đầu trên Validation là \textbf{Logistic Regression} ($C=0{,}1$, chuẩn hóa \texttt{StandardScaler}) trên nhánh A (ảnh gốc). Cấu hình này được khóa, huấn luyện lại trên hợp nhất Train+Validation ($n=6.604$, 0 cảnh báo hội tụ), lưu tại \texttt{models/best\_model.joblib} (xác minh tải lại khớp 100\% dự đoán) và đánh giá đúng một lần trên tập Test độc lập ($n=1.656$, 828 bệnh nhân).
+
+\input{tables/test_classification_report}
+
+So với tập Validation ($n=826$), mô hình khái quát hóa ổn định sang tập Test ($n=1.656$): Accuracy tăng nhẹ ($0{,}4891 \rightarrow 0{,}4903$), QWK tăng rõ rệt ($0{,}5832 \rightarrow 0{,}6055$) và $\text{MAE}_{\text{KL}}$ giảm từ $0{,}7167$ xuống $0{,}6993$ nhờ mở rộng dữ liệu huấn luyện lên 6.604 mẫu. Macro-F1 giảm nhẹ ($0{,}4793 \rightarrow 0{,}4503$) chủ yếu do biến động ở hai lớp nhạy cảm là \texttt{KL-1} (F1 từ $0{,}2717$ xuống $0{,}1758$) và lớp thiểu số \texttt{KL-4} ($n=51$, F1 từ $0{,}6939$ xuống $0{,}5349$). Mức QWK $0{,}6055$ phản ánh đồng thuận thứ tự khá tốt cho đặc trưng thủ công HOG+GLCM: có tới \textbf{83,27\%} ($1.379/1.656$) dự đoán đúng hoặc chỉ lệch tối đa $\pm 1$ bậc KL, dù vẫn còn khoảng cách rõ rệt so với mốc học sâu VGG-19 có ordinal loss (Acc $69{,}7\%$, MAE $0{,}344$)~\cite{chen2019ordinal} và Deep Siamese CNN (QWK $0{,}83$)~\cite{tiulpin2018automatic}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.58\textwidth]{confusion_matrix/confusion_matrix_normalized.png}
+\caption[Ma trận nhầm lẫn chuẩn hóa trên tập Test]{Ma trận nhầm lẫn chuẩn hóa theo từng lớp thực tế (kèm số lượng mẫu) của mô hình khóa trên tập Test ($n=1.656$).}
+\label{fig:cm_test}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{results/per_class_performance.png}
+\caption[Hiệu suất và hướng lệch theo từng lớp KL trên tập Test]{Precision, Recall, F1-score và tỷ lệ đúng/lệch thấp/lệch cao theo từng bậc KL trên tập Test ($n=1.656$).}
+\label{fig:per_class_test}
+\end{figure}
+
+\FloatBarrier
+Phân hóa hiệu suất theo từng bậc KL (Hình~\ref{fig:cm_test} và Hình~\ref{fig:per_class_test}):
+\begin{itemize}
+    \item \textbf{\texttt{KL-0} (Bình thường)} đạt hiệu năng tốt nhất ($\text{F1} = 0{,}6527$, Recall $70{,}9\%$) nhờ cấu trúc khe khớp rõ đều và chiếm ưu thế mẫu huấn luyện ($39{,}58\%$).
+    \item \textbf{\texttt{KL-4} (Nặng)} đạt Precision cao nhất trong năm lớp ($0{,}6571$, $\text{F1} = 0{,}5349$) do biến dạng nặng tạo đặc trưng biên nổi bật, song Recall chỉ đạt $45{,}1\%$ vì $39{,}2\%$ ($20/51$) mẫu bị hạ bậc xuống \texttt{KL-3}.
+    \item \textbf{\texttt{KL-2} và \texttt{KL-3}} đạt mức cân bằng trung bình ($\text{F1} = 0{,}4279$ và $0{,}4602$), nhưng tỷ lệ dự đoán thấp hơn nhãn thật vẫn cao ($40{,}5\%$ ở \texttt{KL-2} và $50{,}2\%$ ở \texttt{KL-3}).
+    \item \textbf{\texttt{KL-1} (Nghi ngờ)} là điểm nghẽn lớn nhất ($\text{F1} = 0{,}1758$, Recall $15{,}2\%$): $54{,}4\%$ (161 ảnh) bị dự đoán về \texttt{KL-0} và $26{,}0\%$ (77 ảnh) sang \texttt{KL-2}, tức $80{,}4\%$ rơi vào hai lớp liền kề.
+\end{itemize}
+
+\subsection{Phân tích cấu trúc lỗi và quan sát trực tiếp ảnh dự đoán sai}
+\label{subsec:error_analysis}
+Trong 1.656 ảnh Test, mô hình phân loại đúng 812 ảnh ($49{,}03\%$) và sai 844 ảnh ($50{,}97\%$). Phân bố sai số (Hình~\ref{fig:error_analysis}) cho thấy \textbf{xu hướng dự đoán thấp hơn nhãn thật chiếm ưu thế rõ rệt}: 482 ca lệch thấp ($57{,}11\%$ lỗi) so với 362 ca lệch cao ($42{,}89\%$), kéo sai số có dấu trung bình về $-0{,}1002$ bậc KL. Trong nhóm lỗi, $67{,}18\%$ (567 ảnh) chỉ lệch đúng 1 bậc, $28{,}67\%$ (242 ảnh) lệch 2 bậc, $3{,}91\%$ (33 ảnh) lệch 3 bậc và chỉ có đúng 2 ảnh ($0{,}12\%$ tập Test) lệch cực đoan 4 bậc.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{results/error_analysis.png}
+\caption[Cặp nhầm lẫn phổ biến nhất và phân bố sai số có dấu trên tập Test]{12 cặp nhầm lẫn phổ biến nhất trên 844 ảnh sai và phân bố sai số có dấu ($y_{\text{pred}} - y_{\text{true}}$) trên toàn tập Test ($n=1.656$).}
+\label{fig:error_analysis}
+\end{figure}
+
+Đối chiếu định lượng toàn tập giữa nhóm dự đoán đúng ($n=812$) và nhóm sai ($n=844$) cho thấy tỷ lệ ảnh tương phản rất thấp ($\sigma < 15$: $1{,}48\%$ so với $1{,}42\%$) và ảnh mờ (phương sai Laplacian $< 20$: $22{,}41\%$ so với $22{,}87\%$) gần như tương đương. Do đó, chất lượng ảnh thấp không phải nguyên nhân chi phối đại đa số lỗi ở quy mô toàn tập; ngoài ra, độ tin cậy dự đoán trung bình ở nhóm sai vẫn đạt $0{,}6773$ (so với $0{,}7413$ ở nhóm đúng), chứng tỏ xác suất Softmax của mô hình tuyến tính bị quá tự tin.
+
+Tuy nhiên, khi mở và quan sát trực tiếp 8 ảnh X-quang sai tiêu biểu bao phủ các mức lệch $|\text{err}| \in \{1,2,3,4\}$ (Hình~\ref{fig:mis_gallery} và Hình~\ref{fig:preproc_err}), bốn cơ chế gây lỗi đặc thù hiện lên rất rõ (tách bạch giữa quan sát trực tiếp và giả thuyết giải thích):
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{results/misclassified_gallery.png}
+\caption[Bộ sưu tập 8 trường hợp dự đoán sai tiêu biểu trên tập Test]{8 trường hợp dự đoán sai tiêu biểu đã được quan sát trực tiếp trên tập Test (khung nét đứt xanh chỉ tọa độ ROI trong \texttt{roi.csv} mang tính tham chiếu).}
+\label{fig:mis_gallery}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{results/preprocessing_comparison_errors.png}
+\caption[Đối chiếu nhánh A, B, C và vị trí ROI trên 5 ca lỗi tiêu biểu]{So sánh ảnh gốc (A), CLAHE (B), CLAHE + Bilateral (C) và vị trí khung ROI (\texttt{roi.csv}) trên 5 ca dự đoán sai tiêu biểu.}
+\label{fig:preproc_err}
+\end{figure}
+
+\FloatBarrier
+\begin{enumerate}
+    \item \textbf{Dịch chuyển vị trí khe khớp và hẹp bất đối xứng một khoang (\texttt{9519310L}: $\text{KL-4}\!\rightarrow\!0$; \texttt{9018389L}: $\text{KL-3}\!\rightarrow\!0$; \texttt{9711506L}: $\text{KL-4}\!\rightarrow\!3$):} Quan sát trực tiếp cho thấy đường khe khớp ở cả ba ảnh đều tụt xuống biên dưới (\texttt{roi\_y = 116}); riêng \texttt{9018389L} rất sắc nét ($\text{Laplacian}=89{,}9$) với khoang trái hẹp nhưng khoang phải còn mở rộng, còn \texttt{9519310L} bị cháy sáng lồi cầu đùi kèm hẹp lệch khoang ngoài. \textit{Giả thuyết:} HOG tính trên lưới cố định $8\times 8$ ô không bất biến với dịch chuyển dọc, nên dịch chuyển khe khớp làm lệch vị trí đặc trưng so với trọng số tuyến tính đã học, đồng thời khoang đối diện còn rộng kéo dự đoán về lớp thấp hơn.
+    \item \textbf{Phơi sáng cực đoan và biên đen gắt (\texttt{9169499L}: $\text{KL-0}\!\rightarrow\!3$; \texttt{9421281L}: $\text{KL-2}\!\rightarrow\!0$; \texttt{9263153L}: $\text{KL-0}\!\rightarrow\!4$):} Quan sát trực tiếp ghi nhận \texttt{9169499L} bị trắng xóa toàn khung ($\mu=238{,}2$, $\text{Laplacian}=4{,}3$), mất gần hết vân xương và ngay cả CLAHE cũng không khôi phục được chi tiết vùng bão hòa (Hình~\ref{fig:preproc_err}); \texttt{9421281L} quá tối và tương phản cực thấp ($\mu=52{,}1, \sigma=10{,}0$), che khuất bờ gai xương nhỏ (trong khi CLAHE ở nhánh B khôi phục tương phản trực quan rất rõ); còn \texttt{9263153L} có hai viền nền đen gắt đối lập xương cháy sáng ($\sigma=74{,}9$). \textit{Giả thuyết:} Các cực đoan phơi sáng phá vỡ phân bố gradient và làm mô hình tuyến tính ngoại suy sai mạnh.
+    \item \textbf{Dị vật phẫu thuật kim loại ngoài khe khớp (\texttt{9663428L}: $\text{KL-3}\!\rightarrow\!2$, $P=0{,}993$):} Quan sát trực tiếp phát hiện hai vít phẫu thuật kim loại sáng trắng có ren cắm dọc trong đầu dưới xương đùi và đầu trên xương chày. \textit{Giả thuyết:} Cạnh ren sắc của vít tạo gradient nhân tạo mạnh trong các ô HOG trung tâm và làm lệch thống kê GLCM toàn ảnh. Đáng chú ý trên Hình~\ref{fig:preproc_err}, khung ROI từ \texttt{roi.csv} nằm gọn tại khe khớp và tách bỏ hoàn toàn cả hai vít này.
+    \item \textbf{Chồng lấp ranh giới vi tế \texttt{KL-1}/\texttt{KL-0} (\texttt{9486408R}: $\text{KL-1}\!\rightarrow\!0$, $P=0{,}999$):} Ảnh nét chuẩn ($\sigma=38{,}2, \text{Laplacian}=88{,}7$), khe khớp mở rộng đều ở cỡ $224\times 224$. \textit{Giả thuyết:} Khác biệt vi mô của gai xương nghi ngờ bị triệt tiêu khi thu nhỏ về $128\times 128$ (ô HOG $16\times 16$) và bị prior \texttt{KL-0} áp đảo.
+\end{enumerate}
+
+Đối với tất cả các ca trên, báo cáo không khẳng định sai sót nhãn gốc hay chẩn đoán lại tình trạng bệnh lý vì không có phim DICOM độ phân giải nguyên bản và đánh giá độc lập của bác sĩ chuyên khoa; đồng thời chưa thể kết luận định lượng hiệu quả của cắt ROI do nhánh C trong thực nghiệm hiện tại chưa thực thi bước cắt theo \texttt{roi.csv}.

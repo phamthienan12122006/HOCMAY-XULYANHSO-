@@ -1,0 +1,28 @@
+\begin{table}[H]
+\centering
+\caption[Kết quả Validation của 12 cấu hình mô hình (3 nhánh $\times$ 4 thuật toán)]{Kết quả 12 cấu hình trên tập Validation ($n=826$). Dòng tô nền đạt Macro-F1 cao nhất và được khóa để đánh giá Test.}
+\label{tab:val_12_models}
+\small
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{L{2.35cm}Y L{2.85cm}R{1.45cm}R{1.55cm}R{1.35cm}R{1.25cm}}
+\toprule
+\rowcolor{HCMUELightBlue}
+\textbf{Nhánh ảnh} & \textbf{Thuật toán} & \textbf{Siêu tham số} & \textbf{Acc} & \textbf{Macro-F1} & \textbf{QWK} & \textbf{MAE} \\
+\midrule
+\rowcolor{HCMUELightBlue} \textbf{A (Gốc)} & \textbf{Logistic Regression} & $C=0{,}1$ & \textbf{0,4891} & \textbf{0,4793} & \textbf{0,5832} & \textbf{0,7167} \\
+A (Gốc) & KNN & $k=7$, cosine & 0,4407 & 0,3208 & 0,3636 & 0,9044 \\
+A (Gốc) & Decision Tree & depth=20, leaf=5 & 0,3608 & 0,3314 & 0,2748 & 1,0121 \\
+A (Gốc) & Gaussian Naive Bayes & $\epsilon=10^{-9}$ & 0,3826 & 0,3626 & 0,3987 & 0,9492 \\
+\midrule
+B (CLAHE) & Logistic Regression & $C=0{,}1$ & 0,4661 & 0,4515 & 0,5758 & 0,7409 \\
+B (CLAHE) & KNN & $k=3$, cosine & 0,4019 & 0,3202 & 0,2598 & 1,0024 \\
+B (CLAHE) & Decision Tree & depth=10, leaf=5 & 0,3511 & 0,3233 & 0,2629 & 1,0363 \\
+B (CLAHE) & Gaussian Naive Bayes & $\epsilon=10^{-9}$ & 0,3862 & 0,3647 & 0,4604 & 0,9116 \\
+\midrule
+C (CLAHE+BF) & Logistic Regression & $C=0{,}1$ & 0,4528 & 0,4544 & 0,5448 & 0,7663 \\
+C (CLAHE+BF) & KNN & $k=15$, cosine & 0,4552 & 0,3620 & 0,3475 & 0,9177 \\
+C (CLAHE+BF) & Decision Tree & depth=20, leaf=5 & 0,3644 & 0,2989 & 0,3017 & 0,9867 \\
+C (CLAHE+BF) & Gaussian Naive Bayes & $\epsilon=10^{-9}$ & 0,3910 & 0,3587 & 0,4295 & 0,9346 \\
+\bottomrule
+\end{tabularx}
+\end{table}

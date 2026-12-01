@@ -1,0 +1,24 @@
+% Bảng thống kê phân bố dữ liệu 5 lớp KL theo tập Train / Validation / Test
+% Nguồn xác minh trực tiếp từ data/metadata/manifest.csv và data/metadata/split.csv
+\begin{table}[H]
+\centering
+\caption[Thống kê phân bố 5 lớp KL theo Train, Validation và Test]{Thống kê số lượng ảnh và tỷ lệ phân bố 5 lớp KL trên các tập Train, Validation và Test (tách theo bệnh nhân, 0 rò rỉ)}
+\label{tab:dataset_split_stats}
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{L{2.8cm}R{2.7cm}R{2.7cm}R{2.7cm}Y}
+\toprule
+\rowcolor{HCMUELightBlue}
+\textbf{Mức độ KL} & \textbf{Train ($n$, \%)} & \textbf{Validation ($n$, \%)} & \textbf{Test ($n$, \%)} & \multicolumn{1}{r}{\textbf{Tổng cộng ($n$, \%)}} \\
+\midrule
+KL-0 (Bình thường) & 2.286 (39,56\%) & 328 (39,71\%) & 639 (38,59\%) & \multicolumn{1}{r}{3.253 (39,38\%)} \\
+KL-1 (Nghi ngờ)    & 1.046 (18,10\%) & 153 (18,52\%) & 296 (17,87\%) & \multicolumn{1}{r}{1.495 (18,10\%)} \\
+KL-2 (Nhẹ)         & 1.516 (26,24\%) & 212 (25,67\%) & 447 (26,99\%) & \multicolumn{1}{r}{2.175 (26,33\%)} \\
+KL-3 (Trung bình)  &   757 (13,10\%) & 106 (12,83\%) & 223 (13,47\%) & \multicolumn{1}{r}{1.086 (13,15\%)} \\
+KL-4 (Nặng)        &   173 (2,99\%)  &  27 (3,27\%)  &  51 (3,08\%)  & \multicolumn{1}{r}{251 (3,04\%)} \\
+\midrule
+\textbf{Tổng số ảnh} & \textbf{5.778 (69,95\%)} & \textbf{826 (10,00\%)} & \textbf{1.656 (20,05\%)} & \multicolumn{1}{r}{\textbf{8.260 (100,00\%)}} \\
+\textbf{Số bệnh nhân} & \textbf{2.889 (69,95\%)} & \textbf{413 (10,00\%)} & \textbf{828 (20,05\%)} & \multicolumn{1}{r}{\textbf{4.130 (100,00\%)}} \\
+\bottomrule
+\end{tabularx}
+\end{table}

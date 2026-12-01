@@ -1,0 +1,47 @@
+% ============================================================================
+% PHẦN 4: CÁC NGHIÊN CỨU LIÊN QUAN (chapters/03_related_works.tex)
+% ============================================================================
+\section{CÁC NGHIÊN CỨU LIÊN QUAN}
+\label{sec:related_works}
+
+Các công trình tự động hóa phân bậc KL trên phim X-quang khớp gối chia thành hai nhóm chính: học máy cổ điển dựa trên đặc trưng hình dạng--kết cấu thủ công và học sâu sử dụng mạng nơ-ron tích chập (CNN).
+
+\subsection{Tiếp cận học máy cổ điển và đặc trưng thủ công}
+Shamir và cs.~\cite{shamir2009knee} áp dụng hệ thống WND-CHARM tích hợp đặc trưng thống kê kết cấu bậc hai từ ma trận đồng xuất hiện mức xám GLCM~\cite{haralick1973textural} và đa thức trực giao, đạt độ chính xác cao khi phân biệt \texttt{KL-0} với \texttt{KL-3} ($91{,}5\%$) và \texttt{KL-2} ($80{,}4\%$), nhưng giảm mạnh xuống $57\%$ ở cặp \texttt{KL-1} so với \texttt{KL-0}. Thomson và cs.~\cite{thomson2015automated} thử nghiệm trên 500 phim OAI bằng mô hình điểm chủ động kết hợp kết cấu đầu trên xương chày với Random Forest, nâng AUC từ $0{,}754$ (chỉ kết cấu) và $0{,}789$ (chỉ hình dạng) lên $0{,}845$, chứng minh tính bổ trợ giữa đặc trưng hình dạng và kết cấu.
+
+Brahim và cs.~\cite{brahim2019decision} tiền xử lý 1.024 phim OAI bằng lọc miền tần số Fourier, chuẩn hóa hồi quy tuyến tính đa biến và trích thành phần độc lập (ICA) trước khi phân loại nhị phân bằng Naive Bayes và Random Forest, đạt độ chính xác $82{,}98\%$ (độ nhạy $87{,}15\%$). Gornale và cs.~\cite{gornale2020invariant} khai thác vùng khe khớp kết hợp mô-men bất biến Hu cùng KNN, Decision Tree và Random Forest, cho thấy vai trò của đặc trưng hình học biên cạnh với các bộ phân loại nhẹ. Nền tảng cho biểu diễn thủ công trong nghiên cứu của nhóm kế thừa trực tiếp hai họ đặc trưng kinh điển: biểu đồ hướng gradient HOG của Dalal và Triggs~\cite{dalal2005hog} nhằm mô tả đường viền lồi cầu đùi--mâm chày và gai xương, kết hợp đặc trưng kết cấu GLCM của Haralick và cs.~\cite{haralick1973textural} nhằm phản ánh mật độ và tính đồng nhất vùng xương dưới sụn.
+
+\subsection{Tiếp cận học sâu phân loại năm bậc KL}
+Antony và cs.~\cite{antony2016quantifying} ứng dụng CNN định vị khớp và phân loại 5 bậc KL trên 4.446 ảnh OAI, đạt độ chính xác đa lớp $57{,}6\%$ đồng thời chứng minh tối ưu hóa theo khoảng cách liên tục phản ánh tốt hơn bản chất thứ tự của thang KL so với phân loại rời rạc thuần túy. Tiulpin và cs.~\cite{tiulpin2018automatic} xây dựng kiến trúc Deep Siamese CNN khai thác đối xứng hai khoang khớp trên OAI và MOST, đạt độ chính xác $66{,}71\%$, hệ số đồng thuận Quadratic Weighted Kappa (QWK) $0{,}83$ và AUC $0{,}93$.
+
+Chen và cs.~\cite{chen2019ordinal} công bố tập chuẩn \texttt{kneeKL224} trên Mendeley Data~\cite{chen2018mendeley} cùng hệ thống hai giai đoạn gồm YOLO phát hiện khớp (Jaccard trung bình $0{,}858$) và VGG-19 tinh chỉnh với hàm mất mát thứ tự (\textit{ordinal loss}), đạt độ chính xác $69{,}7\%$ và $\text{MAE} = 0{,}344$. Đây vừa là nguồn dữ liệu gốc của đồ án, vừa là mốc tham chiếu học sâu để đối chiếu giới hạn của đặc trưng thủ công.
+
+\begin{table}[H]
+\centering
+\caption[So sánh các nghiên cứu liên quan về phân loại thoái hóa khớp gối]{Tổng hợp các công trình tiêu biểu về phân loại thoái hóa khớp gối từ ảnh X-quang}
+\label{tab:related_works}
+\footnotesize
+\renewcommand{\arraystretch}{1.20}
+\begin{tabularx}{\textwidth}{L{2.3cm}L{2.35cm}L{3.55cm}L{3.6cm}Y}
+\toprule
+\rowcolor{HCMUELightBlue}
+\textbf{Tác giả (Năm)} & \textbf{Dữ liệu} & \textbf{Phương pháp} & \textbf{Kết quả chính} & \textbf{Liên hệ đề tài} \\
+\midrule
+Shamir và cs. (2009)~\cite{shamir2009knee} & Ảnh X-quang BLSA & WND-CHARM, đặc trưng Haralick/GLCM & KL-3 vs 0: $91{,}5\%$; KL-1 vs 0: $57\%$ & Xác nhận giá trị GLCM và độ khó của KL-1. \\
+\addlinespace[2pt]
+Thomson và cs. (2015)~\cite{thomson2015automated} & 500 phim OAI & Active Shape Model + kết cấu, Random Forest & AUC $0{,}845$ (vượt dùng riêng hình dạng/kết cấu) & Cơ sở kết hợp hình dạng (HOG) và kết cấu (GLCM). \\
+\addlinespace[2pt]
+Antony và cs. (2016)~\cite{antony2016quantifying} & 4.446 ảnh OAI & Định vị khớp + CNN hồi quy thứ tự & Acc 5 lớp: $57{,}6\%$ & Cơ sở bổ sung thước đo thứ tự QWK và $\text{MAE}_{\text{KL}}$. \\
+\addlinespace[2pt]
+Tiulpin và cs. (2018)~\cite{tiulpin2018automatic} & OAI và MOST & Định vị khớp + Deep Siamese CNN & Acc $66{,}71\%$; QWK $0{,}83$; AUC $0{,}93$ & Mốc tham chiếu học sâu về Acc và QWK. \\
+\addlinespace[2pt]
+Brahim và cs. (2019)~\cite{brahim2019decision} & 1.024 phim OAI & Lọc Fourier, MLR, ICA + Naive Bayes / RF & Nhị phân: Acc $82{,}98\%$, Sens $87{,}15\%$ & Chuỗi tiền xử lý + học máy cổ điển có Naive Bayes. \\
+\addlinespace[2pt]
+Chen và cs. (2019)~\cite{chen2019ordinal} & OAI \texttt{kneeKL224} (8.260 ảnh) & YOLO + VGG-19 với ordinal loss & Acc 5 lớp: $69{,}7\%$; MAE $0{,}344$ & Nguồn dữ liệu trực tiếp và mốc đối chiếu. \\
+\addlinespace[2pt]
+Gornale và cs. (2020)~\cite{gornale2020invariant} & X-quang khớp gối lâm sàng & ROI khe khớp + mô-men Hu + KNN/DT/RF & Khẳng định hiệu quả mô-men biên cạnh & Liên hệ trực tiếp tới KNN và Decision Tree. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Phần lớn công trình học máy cổ điển chỉ khảo sát bài toán nhị phân hoặc cỡ mẫu nhỏ ($\le 1.024$ ảnh), còn các công trình quy mô lớn tập trung tối ưu kiến trúc CNN. Việc đánh giá có kiểm soát 12 tổ hợp (3 mức tiền xử lý $\times$ 4 thuật toán cổ điển) trên toàn bộ 8.260 ảnh \texttt{kneeKL224} với phân tập theo bệnh nhân giúp định lượng trực tiếp hiệu quả thực tế của tiền xử lý ảnh số trên bài toán 5 bậc KL.

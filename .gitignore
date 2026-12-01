@@ -243,4 +243,22 @@ evaluation_test/error_examples/all_misclassified/
 *.h5
 *.pth
 
+# LaTeX temporary build files (keep only final report_latex/build/report.pdf)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.out
+*.synctex.gz
+*.toc
+*.xdv
+report_latex/main.pdf
+!report_latex/build/
+report_latex/build/*
+!report_latex/build/report.pdf
+
+
 

@@ -1,0 +1,190 @@
+% ============================================================================
+% FILE CẤU HÌNH TRUNG TÂM (config.tex)
+% Người dùng chỉ cần chỉnh sửa thông tin nhóm và học phần ở MỤC 1 bên dưới.
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% MỤC 1: THÔNG TIN NHÓM & HỌC PHẦN (DỄ DÀNG CHỈNH SỬA)
+% ----------------------------------------------------------------------------
+\newcommand{\TenTruong}{TRƯỜNG ĐẠI HỌC SƯ PHẠM THÀNH PHỐ HỒ CHÍ MINH}
+\newcommand{\TenKhoa}{KHOA CÔNG NGHỆ THÔNG TIN}
+\newcommand{\TenHocPhan}{Xử lý ảnh số \& Học máy}
+\newcommand{\MaHocPhan}{[ĐỂ TRỐNG]}
+\newcommand{\LopHocPhan}{[ĐỂ TRỐNG]}
+\newcommand{\GiangVienHuongDan}{[ĐỂ TRỐNG]}
+\newcommand{\NamHoc}{2026--2027}
+\newcommand{\DiaDiemThoiGian}{Thành phố Hồ Chí Minh, năm học \NamHoc}
+
+\newcommand{\TenDeTaiVN}{PHÂN LOẠI MỨC ĐỘ THOÁI HÓA KHỚP GỐI TỪ ẢNH X-QUANG SỬ DỤNG KỸ THUẬT XỬ LÝ ẢNH SỐ VÀ HỌC MÁY}
+\newcommand{\TenDeTaiEN}{Knee Osteoarthritis Severity Classification from X-ray Images Using Digital Image Processing and Machine Learning}
+
+% Thông tin 3 thành viên (nhóm có đúng 3 thành viên; điền tên và MSSV cho TV2 và TV3)
+\newcommand{\TVMotTen}{Phạm Nguyễn Hoàng Kim}
+\newcommand{\TVMotMSSV}{50.01.103.035}
+
+\newcommand{\TVHaiTen}{[ĐỂ TRỐNG]}
+\newcommand{\TVHaiMSSV}{[ĐỂ TRỐNG]}
+
+\newcommand{\TVBaTen}{[ĐỂ TRỐNG]}
+\newcommand{\TVBaMSSV}{[ĐỂ TRỐNG]}
+
+% ----------------------------------------------------------------------------
+% MỤC 2: KHAI BÁO GÓI LỆNH VÀ PHÔNG CHỮ (XELATEX + UNICODE TIẾNG VIỆT)
+% ----------------------------------------------------------------------------
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont[Scale=0.86]{Consolas}
+
+\usepackage[vietnamese]{babel}
+\shorthandoff{"}
+
+\usepackage{geometry}
+\geometry{
+    a4paper,
+    left=3cm,
+    right=2cm,
+    top=2cm,
+    bottom=2cm,
+    headheight=24pt,
+    headsep=10pt,
+    footskip=22pt
+}
+
+\usepackage{setspace}
+\setstretch{1.25}
+\usepackage{indentfirst}
+\setlength{\parindent}{0.8cm}
+\setlength{\parskip}{3pt}
+\emergencystretch=1.8em
+
+% Toán học và ký hiệu
+\usepackage{amsmath,amssymb,amsfonts,mathtools}
+
+% Hình ảnh, bảng biểu và bố cục
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, fit, backgrounds}
+
+% Mục lục gọn gàng
+\usepackage{tocloft}
+\tocloftpagestyle{fancy}
+\setlength{\cftbeforesecskip}{3pt}
+\setlength{\cftbeforesubsecskip}{1pt}
+\setlength{\cftbeforefigskip}{2pt}
+\setlength{\cftbeforetabskip}{2pt}
+\usepackage{placeins}
+
+% Tài liệu tham khảo (BibTeX + natbib đánh số theo thứ tự xuất hiện)
+\usepackage[numbers,sort&compress]{natbib}
+
+% Liên kết và siêu liên kết
+\usepackage{url}
+\usepackage[unicode=true]{hyperref}
+
+% ----------------------------------------------------------------------------
+% MỤC 3: BẢNG MÀU HỌC THUẬT HCMUE (XANH DƯƠNG ĐẬM - XANH NHẠT - TRẮNG)
+% ----------------------------------------------------------------------------
+\definecolor{HCMUEDarkBlue}{RGB}{11, 60, 109}     % Xanh dương đậm (chủ đạo)
+\definecolor{HCMUEMedBlue}{RGB}{29, 91, 155}      % Xanh dương trung bình
+\definecolor{HCMUELightBlue}{RGB}{235, 243, 250}  % Xanh nhạt cho nền bảng/hộp
+\definecolor{HCMUEBorderBlue}{RGB}{176, 204, 232} % Xanh viền nhẹ
+\definecolor{HCMUETextDark}{RGB}{28, 37, 48}      % Xám đen dễ đọc
+\definecolor{HCMUEMuted}{RGB}{90, 104, 120}       % Xám phụ cho header/footer
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=HCMUEDarkBlue,
+    citecolor=HCMUEMedBlue,
+    urlcolor=HCMUEMedBlue,
+    pdftitle={Phân loại mức độ thoái hóa khớp gối từ ảnh X-quang (KL 0-4)},
+    pdfauthor={Nhóm thực hiện - Trường Đại học Sư phạm TP.HCM}
+}
+
+% ----------------------------------------------------------------------------
+% MỤC 4: ĐỊNH DẠNG TIÊU ĐỀ, HEADER/FOOTER, CAPTION, BẢNG BIỂU
+% ----------------------------------------------------------------------------
+\usepackage{titlesec}
+\titleformat{\section}
+    {\normalfont\fontsize{14}{17}\selectfont\bfseries\color{HCMUEDarkBlue}}
+    {\thesection.}{0.5em}{}
+    [\vspace{2pt}{\color{HCMUEBorderBlue}\titlerule[0.8pt]}]
+\titlespacing*{\section}{0pt}{14pt}{7pt}
+
+\titleformat{\subsection}
+    {\normalfont\fontsize{12.5}{15}\selectfont\bfseries\color{HCMUEMedBlue}}
+    {\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+\titleformat{\subsubsection}
+    {\normalfont\fontsize{12}{14.5}\selectfont\bfseries\color{HCMUETextDark}}
+    {\thesubsubsection.}{0.5em}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+
+% Header và Footer
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{HCMUEBorderBlue}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{HCMUEBorderBlue}\leaders\hrule height \footrulewidth\hfill}}
+\fancyhead[L]{\footnotesize\color{HCMUEMuted}\textit{Phân loại thoái hóa khớp gối (KL 0--4) từ ảnh X-quang}}
+\fancyhead[R]{\footnotesize\color{HCMUEMuted}\textit{HCMUE -- \TenHocPhan}}
+\fancyfoot[L]{\footnotesize\color{HCMUEMuted}Báo cáo khoa học}
+\fancyfoot[R]{\footnotesize\color{HCMUEDarkBlue}\textbf{\thepage}}
+
+% Caption hình và bảng
+\captionsetup{
+    font=small,
+    labelfont={bf,color=HCMUEDarkBlue},
+    textfont={it},
+    justification=centering,
+    skip=5pt
+}
+
+% Cột bảng tùy chỉnh
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.18}
+
+% Danh sách gọn
+\setlist[itemize]{nosep, topsep=3pt, leftmargin=1.4em}
+\setlist[enumerate]{nosep, topsep=3pt, leftmargin=1.6em}
+
+% Hộp nổi bật cho câu hỏi nghiên cứu và ghi chú phương pháp
+\newtcolorbox{researchbox}[1][]{
+    colback=HCMUELightBlue,
+    colframe=HCMUEDarkBlue,
+    coltitle=white,
+    boxrule=0.7pt,
+    arc=2pt,
+    left=8pt, right=8pt, top=6pt, bottom=6pt,
+    fonttitle=\bfseries\color{white},
+    title=#1
+}
+
+% Việt hóa tiêu đề tự động
+\addto\captionsvietnamese{%
+    \renewcommand{\contentsname}{MỤC LỤC}%
+    \renewcommand{\listfigurename}{DANH MỤC HÌNH ẢNH}%
+    \renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}%
+    \renewcommand{\figurename}{Hình}%
+    \renewcommand{\tablename}{Bảng}%
+    \renewcommand{\refname}{TÀI LIỆU THAM KHẢO}%
+}

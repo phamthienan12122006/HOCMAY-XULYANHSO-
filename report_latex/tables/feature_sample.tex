@@ -1,0 +1,20 @@
+% Ví dụ 5 dòng dữ liệu đặc trưng thật (mỗi bậc KL một ảnh) trích trực tiếp từ features/features_B.csv
+\begin{table}[H]
+\centering
+\caption[Ví dụ 5 mẫu vector đặc trưng HOG và GLCM từ features\_B.csv]{Minh họa 5 mẫu vector đặc trưng thực tế từ \texttt{features\_B.csv} (hiển thị 2 chiều HOG đầu tiên và 4 đại lượng GLCM tại khoảng cách $d=1$)}
+\label{tab:feature_sample}
+\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{L{1.8cm}C{0.75cm}R{1.55cm}R{1.55cm}R{2.05cm}R{1.85cm}R{1.65cm}Y}
+\toprule
+\rowcolor{HCMUELightBlue}
+\textbf{Mã ảnh} & \textbf{KL} & \texttt{hog\_0000} & \texttt{hog\_0001} & \texttt{contrast\_d1} & \texttt{homog\_d1} & \texttt{energy\_d1} & \multicolumn{1}{r}{\texttt{corr\_d1}} \\
+\midrule
+\texttt{9003175L} & 0 & 0,2373 & 0,2021 & 0,7183 & 0,7696 & 0,2066 & \multicolumn{1}{r}{0,9576} \\
+\texttt{9001400L} & 1 & 0,2807 & 0,2327 & 0,7364 & 0,7567 & 0,2247 & \multicolumn{1}{r}{0,9349} \\
+\texttt{9003316R} & 2 & 0,3015 & 0,2007 & 0,3928 & 0,8389 & 0,2764 & \multicolumn{1}{r}{0,9537} \\
+\texttt{9011053L} & 3 & 0,2416 & 0,0721 & 0,6406 & 0,7874 & 0,2174 & \multicolumn{1}{r}{0,9736} \\
+\texttt{9012867R} & 4 & 0,3900 & 0,3398 & 0,3408 & 0,8586 & 0,2710 & \multicolumn{1}{r}{0,9867} \\
+\bottomrule
+\end{tabularx}
+\end{table}

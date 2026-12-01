@@ -1,0 +1,24 @@
+\begin{table}[H]
+\centering
+\caption[Kết quả phân loại theo từng lớp KL trên tập Test độc lập]{Hiệu suất theo từng lớp KL của mô hình khóa (Nhánh A, Logistic Regression $C=0{,}1$) trên tập Test độc lập ($n=1.656$).}
+\label{tab:test_class_report}
+\small
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{L{3.7cm}R{2.1cm}R{2.1cm}R{2.1cm}R{2.3cm}}
+\toprule
+\rowcolor{HCMUELightBlue}
+\textbf{Lớp / Tổng hợp} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{Số mẫu (Support)} \\
+\midrule
+KL-0 (Bình thường) & 0,6048 & 0,7089 & 0,6527 & 639 \\
+KL-1 (Nghi ngờ) & 0,2083 & 0,1520 & 0,1758 & 296 \\
+KL-2 (Nhẹ) & 0,4379 & 0,4183 & 0,4279 & 447 \\
+KL-3 (Trung bình) & 0,4541 & 0,4664 & 0,4602 & 223 \\
+KL-4 (Nặng) & 0,6571 & 0,4510 & 0,5349 & 51 \\
+\midrule
+\textbf{Macro Avg} & \textbf{0,4725} & \textbf{0,4393} & \textbf{0,4503} & \textbf{1.656} \\
+Weighted Avg & 0,4702 & 0,4903 & 0,4772 & 1.656 \\
+\midrule
+\multicolumn{5}{l}{\textbf{Tổng thể Test:} Acc = \textbf{0,4903} \;|\; Macro-F1 = \textbf{0,4503} \;|\; QWK = \textbf{0,6055} \;|\; $\text{MAE}_{\text{KL}}$ = \textbf{0,6993}} \\
+\bottomrule
+\end{tabular}
+\end{table}
