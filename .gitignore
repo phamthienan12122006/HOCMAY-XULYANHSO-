@@ -238,6 +238,7 @@ data/raw/
 data/tmp/
 xu_ly_anh/
 features/
+evaluation_test/error_examples/all_misclassified/
 *.zip
 *.h5
 *.pth

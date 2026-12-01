@@ -1,0 +1,6 @@
+kl_grade,kl_index,clinical_name,support,predicted_count,correct,misclassified,under_pred_count,over_pred_count,precision,recall,f1_score,mean_pred_confidence,most_common_confusion
+KL-0,0,Normal,639,749,453,186,0,186,0.604806,0.70892,0.652738,0.720873,"KL-1 (88/639, 13.8%)"
+KL-1,1,Doubtful,296,216,45,251,161,90,0.208333,0.152027,0.175781,0.672807,"KL-0 (161/296, 54.4%)"
+KL-2,2,Minimal,447,427,187,260,181,79,0.437939,0.418345,0.427918,0.688796,"KL-0 (120/447, 26.8%)"
+KL-3,3,Moderate,223,229,104,119,112,7,0.454148,0.466368,0.460177,0.732569,"KL-2 (77/223, 34.5%)"
+KL-4,4,Severe,51,35,23,28,28,0,0.657143,0.45098,0.534884,0.834731,"KL-3 (20/51, 39.2%)"
