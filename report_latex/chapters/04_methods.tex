@@ -2,7 +2,7 @@
 % PHẦN 5: PHƯƠNG PHÁP NGHIÊN CỨU (chapters/04_methods.tex)
 % Chỉ trình bày đúng các kỹ thuật thực sự triển khai trong pipeline của nhóm.
 % ============================================================================
-\section{PHƯƠNG PHÁP NGHIÊN CỨU}
+\section{PHƯƠNG PHÁP NGHIÊN CỨU (Methods)}
 \label{sec:methods}
 
 \subsection{Kiến trúc hệ thống}
@@ -133,7 +133,10 @@ m(x,y) = \sqrt{g_x^2 + g_y^2}, \qquad \theta(x,y) = \arctan2(g_y, g_x) \bmod 180
 \text{Correlation} &= \sum_{i,j} \frac{(i - \mu_i)(j - \mu_j)}{\sigma_i \sigma_j} P(i, j). \label{eq:glcm2}
 \end{align}
 
-\input{tables/feature_sample}
+\paragraph{Ghép vector và bàn giao dữ liệu.}
+Với từng khoảng cách, nhóm tính từng đại lượng trên từng hướng rồi lấy trung bình bốn giá trị của cùng đại lượng. Vector bắt đầu bằng \texttt{hog\_0000} đến \texttt{hog\_1763}. Tám cột tiếp theo lần lượt là contrast, homogeneity, energy và correlation tại $d=1$, sau đó lặp lại đúng thứ tự này tại $d=2$. Chẳng hạn, \texttt{glcm\_contrast\_d1} là độ tương phản trung bình theo bốn hướng ở khoảng cách một pixel.
+
+Mỗi nhánh dùng toàn bộ khung ảnh và cho một bảng riêng. Một hàng gồm bốn cột \texttt{image\_id}, \texttt{patient\_id}, \texttt{kl\_grade}, \texttt{split} và 1.772 cột đặc trưng, tổng cộng 1.776 cột. Hai chương trình kiểm tra độ dài vector và tính hữu hạn trước khi ghi CSV với định dạng \texttt{\%.8g}. Khi đọc lại bảng, nhóm đối chiếu thứ tự cột, mã ảnh, mã bệnh nhân, nhãn và phân tập với metadata.
 
 \subsection{Thuật toán học máy và thước đo đánh giá}
 \label{subsec:ml_models}

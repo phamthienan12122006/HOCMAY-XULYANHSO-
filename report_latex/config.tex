@@ -9,9 +9,9 @@
 \newcommand{\TenTruong}{TRƯỜNG ĐẠI HỌC SƯ PHẠM THÀNH PHỐ HỒ CHÍ MINH}
 \newcommand{\TenKhoa}{KHOA CÔNG NGHỆ THÔNG TIN}
 \newcommand{\TenHocPhan}{Xử lý ảnh số \& Học máy}
-\newcommand{\MaHocPhan}{[ĐỂ TRỐNG]}
-\newcommand{\LopHocPhan}{[ĐỂ TRỐNG]}
-\newcommand{\GiangVienHuongDan}{[ĐỂ TRỐNG]}
+\newcommand{\MaHocPhan}{COMP105001 / COMP171201}
+\newcommand{\LopHocPhan}{2611COMP171211 (Học máy)\newline 2611COMP105001 (Xử lý ảnh số)}
+\newcommand{\GiangVienHuongDan}{TS. Ngô Quốc Việt}
 \newcommand{\NamHoc}{2026--2027}
 \newcommand{\DiaDiemThoiGian}{Thành phố Hồ Chí Minh, năm học \NamHoc}
 
@@ -22,22 +22,22 @@
 \newcommand{\TVMotTen}{Phạm Nguyễn Hoàng Kim}
 \newcommand{\TVMotMSSV}{50.01.103.035}
 
-\newcommand{\TVHaiTen}{[ĐỂ TRỐNG]}
-\newcommand{\TVHaiMSSV}{[ĐỂ TRỐNG]}
+\newcommand{\TVHaiTen}{Phạm Gia Khiêm}
+\newcommand{\TVHaiMSSV}{50.01.104.072}
 
-\newcommand{\TVBaTen}{[ĐỂ TRỐNG]}
-\newcommand{\TVBaMSSV}{[ĐỂ TRỐNG]}
+\newcommand{\TVBaTen}{Phạm Thiên Ân}
+\newcommand{\TVBaMSSV}{50.01.104.003}
 
 % ----------------------------------------------------------------------------
 % MỤC 2: KHAI BÁO GÓI LỆNH VÀ PHÔNG CHỮ (XELATEX + UNICODE TIẾNG VIỆT)
 % ----------------------------------------------------------------------------
 \usepackage{fontspec}
-\setmainfont{Times New Roman}
-\setsansfont{Arial}
-\setmonofont[Scale=0.86]{Consolas}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\IfFontExistsTF{Arial}{\setsansfont{Arial}}{\setsansfont{Liberation Sans}}
+\IfFontExistsTF{Consolas}{\setmonofont[Scale=0.86]{Consolas}}{\setmonofont[Scale=0.86]{Liberation Mono}}
 
-\usepackage[vietnamese]{babel}
-\shorthandoff{"}
+\usepackage{babel}
+\babelprovide[main,import]{vietnamese}
 
 \usepackage{geometry}
 \geometry{
@@ -186,5 +186,5 @@
     \renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}%
     \renewcommand{\figurename}{Hình}%
     \renewcommand{\tablename}{Bảng}%
-    \renewcommand{\refname}{TÀI LIỆU THAM KHẢO}%
+    \renewcommand{\refname}{TÀI LIỆU THAM KHẢO (References)}%
 }
